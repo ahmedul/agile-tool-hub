@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState, useRef, useCallback, type CSSProperties } from "react";
 import { createClient, RealtimeChannel } from "@supabase/supabase-js";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAnimation } from "@/hooks/useAnimation";
@@ -178,7 +178,7 @@ function getSeatingProfile(total: number) {
       innerHeight: 35,
       compactSeats: false,
       compactMeta: false,
-      containerClass: "h-[515px] sm:h-[555px]",
+      containerClass: "md:h-[555px]",
       hint: null,
     };
   }
@@ -195,7 +195,7 @@ function getSeatingProfile(total: number) {
       innerHeight: 36,
       compactSeats: false,
       compactMeta: false,
-      containerClass: "h-[530px] sm:h-[570px]",
+      containerClass: "md:h-[570px]",
       hint: null,
     };
   }
@@ -212,7 +212,7 @@ function getSeatingProfile(total: number) {
       innerHeight: 36,
       compactSeats: true,
       compactMeta: true,
-      containerClass: "h-[470px] sm:h-[540px]",
+      containerClass: "md:h-[540px]",
       hint: `Dense mode (${safeTotal} players)`,
     };
   }
@@ -228,7 +228,7 @@ function getSeatingProfile(total: number) {
     innerHeight: 34,
     compactSeats: true,
     compactMeta: true,
-    containerClass: "h-[490px] sm:h-[560px]",
+    containerClass: "md:h-[560px]",
     hint: `High density (${safeTotal} players)`,
   };
 }
@@ -753,6 +753,9 @@ export default function PlanningPokerRoom({ sessionId }: { sessionId: string }) 
   const totalCount = participantList.length;
   const seatingProfile = getSeatingProfile(totalCount);
   const isDenseLayout = totalCount > 8;
+  const mobileSeatGrid = totalCount > 4;
+  const fullSeatGrid = totalCount > 12;
+  const tableLayerClass = fullSeatGrid ? "hidden" : mobileSeatGrid ? "hidden md:contents" : "contents";
   const mySeatSourceIndex = participantList.findIndex(([uid]) => uid === myUserId);
   const targetSeatIndex = totalCount >= 3 ? Math.floor(totalCount / 2) : 0;
   const seatList = totalCount >= 3 && mySeatSourceIndex >= 0
@@ -892,7 +895,7 @@ export default function PlanningPokerRoom({ sessionId }: { sessionId: string }) 
             <motion.div
               className="flex flex-wrap gap-3"
               variants={ANIMATION_VARIANTS.slideIn}
-              initial="initial"
+              initial={animationsEnabled ? "initial" : false}
               animate={animationsEnabled ? "animate" : false}
               transition={{ duration: DURATIONS.normal / 1000 }}
             >
@@ -920,7 +923,7 @@ export default function PlanningPokerRoom({ sessionId }: { sessionId: string }) 
               <motion.div
                 className="flex flex-wrap gap-3"
                 variants={STAGGER_CONTAINER}
-                initial="initial"
+                initial={animationsEnabled ? "initial" : false}
                 animate={animationsEnabled ? "animate" : false}
               >
                 {SKIP_DEFER_CARDS.map((card) => (
@@ -1085,7 +1088,7 @@ export default function PlanningPokerRoom({ sessionId }: { sessionId: string }) 
               <motion.div
                 className="overflow-hidden rounded-2xl border border-emerald-200/80 bg-[radial-gradient(circle_at_50%_42%,#f7fffb_0%,#ecfdf5_42%,#dff7ec_100%)] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_18px_50px_rgba(15,118,110,0.12)]"
                 variants={ANIMATION_VARIANTS.fadeInUp}
-                initial="initial"
+                initial={animationsEnabled ? "initial" : false}
                 animate={animationsEnabled ? "animate" : false}
                 transition={{ duration: DURATIONS.normal / 1000 }}
               >
@@ -1114,7 +1117,15 @@ export default function PlanningPokerRoom({ sessionId }: { sessionId: string }) 
                   />
                 </div>
 
-                <div className={["relative mx-auto mt-4 w-full max-w-[760px] overflow-visible", seatingProfile.containerClass].join(" ")}>
+                <div className={[
+                  "relative mx-auto mt-4 w-full max-w-[760px]",
+                  fullSeatGrid
+                    ? "grid grid-cols-2 gap-x-4 gap-y-8 py-4 sm:grid-cols-3 lg:grid-cols-4"
+                    : mobileSeatGrid
+                      ? `grid grid-cols-2 gap-x-4 gap-y-8 py-4 md:block md:py-0 ${seatingProfile.containerClass}`
+                      : seatingProfile.containerClass,
+                ].join(" ")}>
+                <div className={tableLayerClass}>
                 <div className="absolute inset-x-4 top-1/2 h-20 -translate-y-1/2 rounded-full bg-emerald-950/10 blur-2xl" />
                 {/* Poker table */}
                 <div
@@ -1154,6 +1165,7 @@ export default function PlanningPokerRoom({ sessionId }: { sessionId: string }) 
                 >
                   D
                 </div>
+                </div>
 
                 {/* Chairs around the table */}
                 {seatList.map(([uid, p], index) => {
@@ -1186,11 +1198,12 @@ export default function PlanningPokerRoom({ sessionId }: { sessionId: string }) 
                   const posX = clampPercent(rawX, bounds.minX, bounds.maxX);
                   const posY = clampPercent(rawY, bounds.minY, bounds.maxY);
                   const isLeftSeat = posX < centerX - 8;
-                  const placeMetaAbove = posY < seatingProfile.centerY - 10;
+                  const placeMetaAbove = fullSeatGrid || posY < seatingProfile.centerY - 10;
+                  const metaOrder = placeMetaAbove ? "order-first" : mobileSeatGrid ? "order-first md:order-last" : "order-last";
                   const playerMeta = (
                     <>
                       {nudgeNotice && nudgeNotice.targetId === uid && (
-                        <span className={["rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 font-semibold text-amber-900 shadow-sm", seatingProfile.compactSeats ? "text-[9px]" : "text-[10px]"].join(" ")}>
+                        <span title={`nudged by ${nudgeNotice.fromName}`} className={["max-w-[120px] truncate rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 font-semibold text-amber-900 shadow-sm", seatingProfile.compactSeats ? "text-[9px]" : "text-[10px]"].join(" ")}>
                           nudged by {nudgeNotice.fromName}
                         </span>
                       )}
@@ -1227,21 +1240,25 @@ export default function PlanningPokerRoom({ sessionId }: { sessionId: string }) 
                     </>
                   );
                   return (
-                    <motion.div
+                    <div
                       key={uid}
-                      variants={STAGGER_ITEM}
-                      initial="initial"
-                      animate={animationsEnabled ? "animate" : false}
-                      className="absolute z-10"
-                      style={{ left: `${posX}%`, top: `${posY}%`, transform: "translate(-50%, -50%)" }}
+                      className={fullSeatGrid
+                        ? "relative z-10 flex min-w-0 justify-center"
+                        : mobileSeatGrid
+                          ? "relative z-10 flex min-w-0 justify-center md:absolute md:block md:left-[var(--seat-x)] md:top-[var(--seat-y)] md:-translate-x-1/2 md:-translate-y-1/2"
+                          : "absolute z-10 left-[var(--seat-x)] top-[var(--seat-y)] -translate-x-1/2 -translate-y-1/2"}
+                      style={{
+                        "--seat-x": `clamp(64px, ${posX}%, calc(100% - 64px))`,
+                        "--seat-y": `clamp(88px, ${posY}%, calc(100% - 88px))`,
+                      } as CSSProperties}
                     >
+                      {/* Keep animation transforms separate from seat centering. */}
+                      <motion.div variants={STAGGER_ITEM} initial={animationsEnabled ? "initial" : false} animate={animationsEnabled ? "animate" : false}>
                       <div className={["relative flex flex-col items-center", isDenseLayout ? "gap-0.5" : "gap-1.5"].join(" ")}>
                         <div className="absolute top-8 h-16 w-20 rounded-full bg-slate-900/10 blur-xl" />
-                        {placeMetaAbove && (
-                          <div className={["absolute bottom-full z-20 mb-1 flex flex-col items-center", isDenseLayout ? "gap-0.5" : "gap-1"].join(" ")}>
-                            {playerMeta}
-                          </div>
-                        )}
+                        <div className={["z-20 flex flex-col items-center", metaOrder, isDenseLayout ? "gap-0.5" : "gap-1"].join(" ")}>
+                          {playerMeta}
+                        </div>
                         <div
                           className={[
                             "rounded-t-full border border-slate-300/80 bg-gradient-to-b from-slate-100 to-slate-300 shadow-sm",
@@ -1283,17 +1300,14 @@ export default function PlanningPokerRoom({ sessionId }: { sessionId: string }) 
                             <span className="absolute bottom-1 h-1 w-8 rounded-full bg-white/45" />
                           )}
                         </div>
-                        {!placeMetaAbove && (
-                          <div className={["absolute top-full z-20 mt-1 flex flex-col items-center", isDenseLayout ? "gap-0.5" : "gap-1"].join(" ")}>
-                            {playerMeta}
-                          </div>
-                        )}
                       </div>
-                    </motion.div>
+                      </motion.div>
+                    </div>
                   );
                 })}
 
                 {/* Center content */}
+                <div className={tableLayerClass}>
                 <div className="pointer-events-none absolute left-1/2 z-20 w-[62%] -translate-x-1/2 -translate-y-1/2 px-4 text-center" style={{ top: `${seatingProfile.centerY}%` }}>
                   <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-100/90">Planning Table</p>
                   <p className="mt-1 truncate text-sm font-black text-white drop-shadow-sm sm:text-lg">
@@ -1316,6 +1330,7 @@ export default function PlanningPokerRoom({ sessionId }: { sessionId: string }) 
                       <strong>{nudgeNotice.fromName}</strong> nudged <strong>{nudgeNotice.targetName}</strong>: {nudgeNotice.message}
                     </div>
                   )}
+                </div>
                 </div>
                 </div>
               </motion.div>
