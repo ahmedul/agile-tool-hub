@@ -75,162 +75,17 @@ function getAvatar(uid: string, theme: AvatarTheme): string {
   return list[hashKey(uid) % list.length];
 }
 
-function getSeatPosition(index: number, total: number, centerX: number, centerY: number, radiusX: number, radiusY: number) {
-  if (total === 1) {
-    return { x: centerX, y: centerY - Math.max(radiusY, 38) };
-  }
-
-  const safeTotal = Math.max(total, 1);
-  // For 2 players, left/right seating feels more natural than top/bottom.
-  const startAngle = safeTotal === 2 ? 0 : -Math.PI / 2;
-  const angle = startAngle + ((2 * Math.PI * index) / safeTotal);
-  return {
-    x: centerX + Math.cos(angle) * radiusX,
-    y: centerY + Math.sin(angle) * radiusY,
-  };
-}
-
-function clampPercent(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value));
-}
-
-function getSeatBounds(total: number, isDenseLayout: boolean) {
-  if (total === 2) {
-    return { minX: 12, maxX: 88, minY: 22, maxY: 88 };
-  }
-
-  if (isDenseLayout) {
-    return { minX: 7, maxX: 93, minY: 10, maxY: 90 };
-  }
-
-  if (total <= 4) {
-    return { minX: 12, maxX: 88, minY: 15, maxY: 78 };
-  }
-
-  return total <= 7
-    ? { minX: 11, maxX: 89, minY: 14, maxY: 80 }
-    : { minX: 8, maxX: 92, minY: 12, maxY: 84 };
-}
-
-function getSeatingProfile(total: number) {
-  const safeTotal = Math.max(total, 1);
-
-  if (safeTotal === 1) {
-    return {
-      centerY: 52,
-      radiusX: 0,
-      radiusY: 38,
-      outward: 11,
-      tableWidth: 60,
-      tableHeight: 44,
-      innerWidth: 52,
-      innerHeight: 36,
-      compactSeats: false,
-      compactMeta: false,
-      containerClass: "h-[420px] sm:h-[470px]",
-      hint: "Solo mode",
-    };
-  }
-
-  if (safeTotal === 2) {
-    return {
-      centerY: 52,
-      radiusX: 42,
-      radiusY: 0,
-      outward: 10,
-      tableWidth: 60,
-      tableHeight: 44,
-      innerWidth: 52,
-      innerHeight: 36,
-      compactSeats: false,
-      compactMeta: false,
-      containerClass: "h-[430px] sm:h-[480px]",
-      hint: "Face-off mode",
-    };
-  }
-
-  if (safeTotal <= 4) {
-    return {
-      centerY: 50,
-      radiusX: 42,
-      radiusY: 31,
-      outward: 5,
-      tableWidth: 62,
-      tableHeight: 42,
-      innerWidth: 54,
-      innerHeight: 34,
-      compactSeats: false,
-      compactMeta: false,
-      containerClass: "h-[500px] sm:h-[540px]",
-      hint: null,
-    };
-  }
-
-  if (safeTotal <= 6) {
-    return {
-      centerY: 50,
-      radiusX: 43,
-      radiusY: 32,
-      outward: 5,
-      tableWidth: 63,
-      tableHeight: 43,
-      innerWidth: 55,
-      innerHeight: 35,
-      compactSeats: false,
-      compactMeta: false,
-      containerClass: "md:h-[555px]",
-      hint: null,
-    };
-  }
-
-  if (safeTotal <= 8) {
-    return {
-      centerY: 50,
-      radiusX: 44,
-      radiusY: 34,
-      outward: 5,
-      tableWidth: 64,
-      tableHeight: 44,
-      innerWidth: 56,
-      innerHeight: 36,
-      compactSeats: false,
-      compactMeta: false,
-      containerClass: "md:h-[570px]",
-      hint: null,
-    };
-  }
-
-  if (safeTotal <= 10) {
-    return {
-      centerY: 53,
-      radiusX: 47,
-      radiusY: 42,
-      outward: 5,
-      tableWidth: 62,
-      tableHeight: 44,
-      innerWidth: 54,
-      innerHeight: 36,
-      compactSeats: true,
-      compactMeta: true,
-      containerClass: "md:h-[540px]",
-      hint: `Dense mode (${safeTotal} players)`,
-    };
-  }
-
-  return {
-    centerY: 53,
-    radiusX: 48,
-    radiusY: 43,
-    outward: 4,
-    tableWidth: 60,
-    tableHeight: 42,
-    innerWidth: 52,
-    innerHeight: 34,
-    compactSeats: true,
-    compactMeta: true,
-    containerClass: "md:h-[560px]",
-    hint: `High density (${safeTotal} players)`,
-  };
+// Two tracks per seat let groups of either parity stay centered in ten columns.
+function tableSeat(index: number, count: number) {
+  const hasSides = count === 2 || count >= 4;
+  const alongTable = count - (hasSides ? 2 : 0);
+  const top = count === 1 ? 1 : Math.floor(alongTable / 2);
+  const bottom = alongTable - top;
+  if (index < top) return { row: 1, column: 6 - top + index * 2 };
+  if (hasSides && index === top) return { row: 2, column: 9 };
+  if (hasSides && index === count - 1) return { row: 2, column: 1 };
+  const offset = index - top - Number(hasSides);
+  return { row: 3, column: 4 + bottom - offset * 2 };
 }
 
 export default function PlanningPokerRoom({ sessionId }: { sessionId: string }) {
@@ -241,6 +96,7 @@ export default function PlanningPokerRoom({ sessionId }: { sessionId: string }) 
   const [currentStory, setCurrentStory] = usePersistentState(`pp-current-story-${sessionId}`, "");
   const [storyInput, setStoryInput] = usePersistentState(`pp-story-input-${sessionId}`, "");
   const [revealed, setRevealed] = usePersistentState(`pp-revealed-${sessionId}`, false);
+  const [compactView, setCompactView] = usePersistentState("pp_compact_view", false);
   const [avatarTheme, setAvatarTheme] = useState<AvatarTheme>("animals");
   const [stories, setStories] = usePersistentState<StorySummary[]>(`pp_stories_${sessionId}`, []);
   const [finalEstimate, setFinalEstimate] = usePersistentState<Vote>(`pp-final-estimate-${sessionId}`, null);
@@ -751,13 +607,13 @@ export default function PlanningPokerRoom({ sessionId }: { sessionId: string }) 
   const participantList = Object.entries(participants);
   const votedCount = participantList.filter(([, p]) => p.hasVoted).length;
   const totalCount = participantList.length;
-  const seatingProfile = getSeatingProfile(totalCount);
-  const isDenseLayout = totalCount > 8;
-  const mobileSeatGrid = totalCount > 4;
-  const fullSeatGrid = totalCount > 12;
-  const tableLayerClass = fullSeatGrid ? "hidden" : mobileSeatGrid ? "hidden md:contents" : "contents";
+  const fullSeatGrid = compactView || totalCount > 12;
+  const isDenseLayout = fullSeatGrid || totalCount > 8;
   const mySeatSourceIndex = participantList.findIndex(([uid]) => uid === myUserId);
-  const targetSeatIndex = totalCount >= 3 ? Math.floor(totalCount / 2) : 0;
+  // Keep the local voter near the middle of the bottom row.
+  const targetSeatIndex = totalCount >= 3
+    ? Math.floor(totalCount / 2) + Math.floor((totalCount - 3) / 4)
+    : 0;
   const seatList = totalCount >= 3 && mySeatSourceIndex >= 0
     ? participantList.map((_, seatIndex) => {
         const sourceIndex = (seatIndex + mySeatSourceIndex - targetSeatIndex + totalCount) % totalCount;
@@ -778,16 +634,6 @@ export default function PlanningPokerRoom({ sessionId }: { sessionId: string }) 
           : votedCount === totalCount && totalCount > 0
             ? "Ready to reveal"
             : "Voting in progress";
-  const tableStatusShortLabel =
-    revealCountdown !== null
-      ? "Countdown"
-      : revealed
-        ? "Revealed"
-        : !hasStory
-          ? "Story needed"
-          : votedCount === totalCount && totalCount > 0
-            ? "Ready"
-            : "Voting";
   const totalPoints = stories
     .filter((s) => typeof s.estimate === "number")
     .reduce((acc, s) => acc + (s.estimate as number), 0);
@@ -870,7 +716,7 @@ export default function PlanningPokerRoom({ sessionId }: { sessionId: string }) 
               value={storyInput}
               onChange={(e) => setStoryInput(e.target.value)}
               disabled={revealed}
-              className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-400"
+              className="min-w-0 flex-1 px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-400"
             />
             <button
               type="submit"
@@ -881,7 +727,7 @@ export default function PlanningPokerRoom({ sessionId }: { sessionId: string }) 
             </button>
           </form>
           {currentStory && (
-            <p className="mt-2 text-sm text-blue-700 px-1">
+            <p className="mt-2 text-sm text-blue-700 px-1 [overflow-wrap:anywhere]">
               Estimating: <strong>{currentStory}</strong>
             </p>
           )}
@@ -958,7 +804,17 @@ export default function PlanningPokerRoom({ sessionId }: { sessionId: string }) 
               </p>
               <p className="mt-1 text-sm font-semibold text-gray-800">{tableStatusLabel}</p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {totalCount <= 12 && (
+                <button
+                  type="button"
+                  aria-pressed={compactView}
+                  onClick={() => setCompactView((current) => !current)}
+                  className="hidden rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 aria-pressed:border-blue-600 aria-pressed:bg-blue-50 aria-pressed:text-blue-800 md:inline-flex"
+                >
+                  Compact view
+                </button>
+              )}
               <span className="text-xs text-gray-500">Card theme:</span>
               <button
                 type="button"
@@ -1100,9 +956,9 @@ export default function PlanningPokerRoom({ sessionId }: { sessionId: string }) 
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
-                    {seatingProfile.hint && (
-                      <span className="hidden rounded-full border border-emerald-300 bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 sm:inline-flex">
-                        {seatingProfile.hint}
+                    {revealCountdown !== null && (
+                      <span role="status" className="rounded-full bg-amber-100 px-3 py-1 text-sm font-bold text-amber-900">
+                        Revealing in {revealCountdown}
                       </span>
                     )}
                     <span className="rounded-full bg-gray-900 px-2.5 py-1 text-[11px] font-bold text-white">
@@ -1117,221 +973,144 @@ export default function PlanningPokerRoom({ sessionId }: { sessionId: string }) 
                   />
                 </div>
 
-                <div className={[
-                  "relative mx-auto mt-4 w-full max-w-[760px]",
-                  fullSeatGrid
-                    ? "grid grid-cols-2 gap-x-4 gap-y-8 py-4 sm:grid-cols-3 lg:grid-cols-4"
-                    : mobileSeatGrid
-                      ? `grid grid-cols-2 gap-x-4 gap-y-8 py-4 md:block md:py-0 ${seatingProfile.containerClass}`
-                      : seatingProfile.containerClass,
-                ].join(" ")}>
-                <div className={tableLayerClass}>
-                <div className="absolute inset-x-4 top-1/2 h-20 -translate-y-1/2 rounded-full bg-emerald-950/10 blur-2xl" />
-                {/* Poker table */}
-                <div
-                  className="absolute left-1/2 z-0 -translate-x-1/2 -translate-y-1/2 rounded-[9999px] border-[12px] border-amber-900 bg-gradient-to-br from-emerald-600 via-emerald-800 to-teal-950 shadow-[inset_0_22px_42px_rgba(255,255,255,0.12),inset_0_-18px_30px_rgba(0,0,0,0.18),0_30px_42px_rgba(15,23,42,0.24)]"
-                  style={{
-                    top: `${seatingProfile.centerY}%`,
-                    width: `${seatingProfile.tableWidth}%`,
-                    height: `${seatingProfile.tableHeight}%`,
-                  }}
-                />
-                <div
-                  className="absolute left-1/2 z-0 -translate-x-1/2 -translate-y-1/2 rounded-[9999px] border border-white/10 bg-[radial-gradient(circle_at_50%_20%,rgba(255,255,255,0.14),transparent_42%)]"
-                  style={{
-                    top: `${seatingProfile.centerY}%`,
-                    width: `${seatingProfile.innerWidth}%`,
-                    height: `${seatingProfile.innerHeight}%`,
-                  }}
-                />
-                <div
-                  className="absolute left-1/2 z-0 h-[12%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-emerald-300/15"
-                  style={{
-                    top: `${seatingProfile.centerY}%`,
-                    width: `${Math.max(seatingProfile.innerWidth - 12, 28)}%`,
-                  }}
-                />
-                <div
-                  className="absolute left-1/2 z-0 h-[6%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-emerald-300/10"
-                  style={{
-                    top: `${seatingProfile.centerY}%`,
-                    width: `${Math.max(seatingProfile.innerWidth - 24, 18)}%`,
-                  }}
-                />
-                <div
-                  className="absolute left-[34%] z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 border-amber-200 bg-amber-100 text-xs font-black text-amber-900 shadow"
-                  style={{ top: `calc(${seatingProfile.centerY}% - ${seatingProfile.tableHeight / 2}% + 16px)` }}
-                  title="Dealer"
-                >
-                  D
-                </div>
-                </div>
+                {nudgeNotice && (
+                  <p role="status" className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-center text-xs text-amber-900 [overflow-wrap:anywhere]">
+                    <strong>{nudgeNotice.fromName}</strong> nudged <strong>{nudgeNotice.targetName}</strong> · {nudgeNotice.message}
+                  </p>
+                )}
 
-                {/* Chairs around the table */}
-                {seatList.map(([uid, p], index) => {
-                  const isMe = uid === myUserId;
-                  const seatAccent = SEAT_ACCENTS[index % SEAT_ACCENTS.length];
-                  const seatStatus = revealed ? "revealed" : p.hasVoted ? "voted" : "waiting";
-                  const centerX = 50;
-                  const seat = getSeatPosition(
-                    index,
-                    participantList.length,
-                    centerX,
-                    seatingProfile.centerY,
-                    seatingProfile.radiusX,
-                    seatingProfile.radiusY,
-                  );
-                  const vx = seat.x - centerX;
-                  const vy = seat.y - seatingProfile.centerY;
-                  const vlen = Math.hypot(vx, vy) || 1;
-                  const outwardX = vx / vlen;
-                  const outwardY = vy / vlen;
-                  const tangentX = -outwardY;
-                  const tangentY = outwardX;
-                  const ringBoost = isDenseLayout ? (index % 2 === 0 ? 3 : -2) : 0;
-                  const tangentShift = isDenseLayout ? (index % 2 === 0 ? 1.8 : -1.8) : 0;
-                  // In 2-player mode, pull slightly inward to avoid edge clipping on small viewports.
-                  const outwardFactor = totalCount === 2 ? -0.75 : 1;
-                  const rawX = seat.x + outwardX * (seatingProfile.outward + ringBoost) * outwardFactor + tangentX * tangentShift;
-                  const rawY = seat.y + outwardY * (seatingProfile.outward + ringBoost) * outwardFactor + tangentY * tangentShift;
-                  const bounds = getSeatBounds(totalCount, isDenseLayout);
-                  const posX = clampPercent(rawX, bounds.minX, bounds.maxX);
-                  const posY = clampPercent(rawY, bounds.minY, bounds.maxY);
-                  const isLeftSeat = posX < centerX - 8;
-                  const placeMetaAbove = fullSeatGrid || posY < seatingProfile.centerY - 10;
-                  const metaOrder = placeMetaAbove ? "order-first" : mobileSeatGrid ? "order-first md:order-last" : "order-last";
-                  const playerMeta = (
-                    <>
-                      {nudgeNotice && nudgeNotice.targetId === uid && (
-                        <span title={`nudged by ${nudgeNotice.fromName}`} className={["max-w-[120px] truncate rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 font-semibold text-amber-900 shadow-sm", seatingProfile.compactSeats ? "text-[9px]" : "text-[10px]"].join(" ")}>
-                          nudged by {nudgeNotice.fromName}
-                        </span>
-                      )}
-                      <span
-                        title={p.name}
-                        className={[
-                          "truncate rounded-full bg-white/85 px-2 py-0.5 text-center font-semibold text-gray-800 shadow-sm",
-                          isMe ? "ring-2 ring-blue-200" : "",
-                          seatingProfile.compactSeats
-                            ? "max-w-[78px] text-[10px] leading-tight"
-                            : "max-w-[72px] text-[11px] leading-tight sm:max-w-[120px] sm:text-xs",
-                        ].join(" ")}
-                      >
-                        {p.name}{isMe ? " (you)" : ""}
-                      </span>
-                      {!seatingProfile.compactMeta && (
-                        <span className="rounded-full bg-white/60 px-1.5 text-[10px] font-medium text-gray-500">
-                          {seatStatus}
-                        </span>
-                      )}
-                      {!revealed && hasStory && !isMe && !p.hasVoted && (
-                        <button
-                          type="button"
-                          aria-label={`Nudge ${p.name} to vote`}
-                          onClick={() => handleNudge(uid)}
+                <div className={fullSeatGrid
+                  ? "mx-auto mt-4 grid max-w-[760px] grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"
+                  : "mx-auto mt-4 grid max-w-[760px] grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-10 md:gap-x-0 md:gap-y-4"}>
+                  {!fullSeatGrid && (
+                    <div className="relative hidden min-h-[204px] flex-col items-center justify-center rounded-full border-[12px] border-amber-900 bg-gradient-to-br from-emerald-600 via-emerald-800 to-teal-950 px-10 text-center shadow-xl md:col-start-3 md:col-span-6 md:row-start-2 md:flex">
+                      <div className="absolute inset-3 rounded-full border border-white/15" />
+                      <span title="Dealer" className="absolute left-1/4 top-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-amber-200 bg-amber-100 text-xs font-black text-amber-900">D</span>
+                      <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-100">Planning Table</p>
+                      <p className="mt-1 w-full truncate text-lg font-black text-white">
+                        {currentStory || "Set a story to start voting"}
+                      </p>
+                      <p className="mt-3 rounded-full bg-black/15 px-3 py-1 text-xs font-semibold text-emerald-50">
+                        {votedCount}/{totalCount} voted · {tableStatusLabel}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Chairs around the table */}
+                  {seatList.map(([uid, p], index) => {
+                    const isMe = uid === myUserId;
+                    const seatAccent = SEAT_ACCENTS[index % SEAT_ACCENTS.length];
+                    const seatStatus = revealed ? "revealed" : p.hasVoted ? "voted" : "waiting";
+                    const seat = fullSeatGrid ? { row: 1, column: 5 } : tableSeat(index, totalCount);
+                    const isLeftSeat = seat.column < 5;
+                    const metaOrder = seat.row === 1 ? "order-first" : "order-first md:order-last";
+                    const playerMeta = (
+                      <>
+                        {nudgeNotice && nudgeNotice.targetId === uid && (
+                          <span title={`nudged by ${nudgeNotice.fromName}`} className={["max-w-[96px] truncate rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 font-semibold text-amber-900 shadow-sm", isDenseLayout ? "text-[9px]" : "text-[10px]"].join(" ")}>
+                            nudged by {nudgeNotice.fromName}
+                          </span>
+                        )}
+                        <span
+                          title={p.name}
                           className={[
-                            "rounded-full border border-amber-300 bg-amber-50 text-amber-700 transition-colors hover:bg-amber-100",
-                            seatingProfile.compactSeats ? "px-1.5 py-0.5 text-[9px]" : "px-2 py-0.5 text-[10px]",
+                            "max-w-[96px] rounded-xl bg-white/85 px-2 py-0.5 text-center font-semibold text-gray-800 shadow-sm [overflow-wrap:anywhere] sm:max-w-[120px]",
+                            isMe ? "ring-2 ring-blue-200" : "",
+                            isDenseLayout
+                              ? "text-[11px] leading-tight"
+                              : "text-[11px] leading-tight sm:text-xs",
                           ].join(" ")}
                         >
-                          Nudge
-                        </button>
-                      )}
-                    </>
-                  );
-                  return (
-                    <div
-                      key={uid}
-                      className={fullSeatGrid
-                        ? "relative z-10 flex min-w-0 justify-center"
-                        : mobileSeatGrid
-                          ? "relative z-10 flex min-w-0 justify-center md:absolute md:block md:left-[var(--seat-x)] md:top-[var(--seat-y)] md:-translate-x-1/2 md:-translate-y-1/2"
-                          : "absolute z-10 left-[var(--seat-x)] top-[var(--seat-y)] -translate-x-1/2 -translate-y-1/2"}
-                      style={{
-                        "--seat-x": `clamp(64px, ${posX}%, calc(100% - 64px))`,
-                        "--seat-y": `clamp(88px, ${posY}%, calc(100% - 88px))`,
-                      } as CSSProperties}
-                    >
-                      {/* Keep animation transforms separate from seat centering. */}
-                      <motion.div variants={STAGGER_ITEM} initial={animationsEnabled ? "initial" : false} animate={animationsEnabled ? "animate" : false}>
-                      <div className={["relative flex flex-col items-center", isDenseLayout ? "gap-0.5" : "gap-1.5"].join(" ")}>
-                        <div className="absolute top-8 h-16 w-20 rounded-full bg-slate-900/10 blur-xl" />
-                        <div className={["z-20 flex flex-col items-center", metaOrder, isDenseLayout ? "gap-0.5" : "gap-1"].join(" ")}>
-                          {playerMeta}
-                        </div>
-                        <div
-                          className={[
-                            "rounded-t-full border border-slate-300/80 bg-gradient-to-b from-slate-100 to-slate-300 shadow-sm",
-                            seatingProfile.compactSeats ? "h-2 w-14" : "h-2 w-14 sm:h-2.5 sm:w-[72px]",
-                          ].join(" ")}
-                        />
-                        <div
-                          className={[
-                            "relative flex items-center justify-center rounded-xl border-2 font-black shadow-lg transition-all",
-                            seatingProfile.compactSeats ? "h-14 w-11 text-base" : "h-16 w-12 text-base sm:h-[70px] sm:w-14 sm:text-lg",
-                            nudgedUserId === uid ? "ring-4 ring-amber-300 ring-offset-2 ring-offset-emerald-50" : "",
-                            revealed && p.vote !== null
-                              ? "border-emerald-400 bg-white text-gray-950 shadow-emerald-900/10"
-                              : revealed
-                                ? "border-gray-200 bg-gray-50 text-gray-400"
-                                : p.hasVoted
-                                  ? `bg-gradient-to-br text-white ${seatAccent.voted}`
-                                  : "border-gray-200 bg-white text-gray-300",
-                          ].join(" ")}
-                        >
-                          <span
+                          {p.name}{isMe ? " (you)" : ""}
+                        </span>
+                        {!isDenseLayout && (
+                          <span className="rounded-full bg-white/60 px-1.5 text-[10px] font-medium text-gray-500">
+                            {seatStatus}
+                          </span>
+                        )}
+                        {!revealed && hasStory && !isMe && !p.hasVoted && (
+                          <button
+                            type="button"
+                            aria-label={`Nudge ${p.name} to vote`}
+                            onClick={() => handleNudge(uid)}
                             className={[
-                              "absolute top-2 h-1.5 w-7 rounded-full",
-                              isLeftSeat ? "right-2" : "left-2",
-                              seatAccent.rail,
-                            ].join(" ")}
-                          />
-                          <span
-                            className={[
-                              "absolute -top-2 flex h-7 w-7 items-center justify-center rounded-full border text-sm shadow",
-                              isLeftSeat ? "-left-2" : "-right-2",
-                              seatAccent.avatar,
+                              "rounded-full border border-amber-300 bg-amber-50 text-amber-700 transition-colors hover:bg-amber-100",
+                              isDenseLayout ? "px-1.5 py-0.5 text-[9px]" : "px-2 py-0.5 text-[10px]",
                             ].join(" ")}
                           >
-                            {getAvatar(uid, avatarTheme)}
-                          </span>
-                          <span>{revealed ? (p.vote ?? "–") : p.hasVoted ? "✓" : "·"}</span>
-                          {!revealed && p.hasVoted && (
-                            <span className="absolute bottom-1 h-1 w-8 rounded-full bg-white/45" />
-                          )}
-                        </div>
+                            Nudge
+                          </button>
+                        )}
+                      </>
+                    );
+                    return (
+                      <div
+                        key={uid}
+                        className={[
+                          "flex min-w-0 justify-center",
+                          !fullSeatGrid && "md:col-start-[var(--seat-column)] md:col-span-2 md:row-start-[var(--seat-row)]",
+                          !fullSeatGrid && (seat.row === 1 ? "md:items-end" : seat.row === 2 ? "md:items-center" : "md:items-start"),
+                        ].filter(Boolean).join(" ")}
+                        style={fullSeatGrid ? undefined : {
+                          "--seat-column": seat.column,
+                          "--seat-row": seat.row,
+                        } as CSSProperties}
+                      >
+                        <motion.div
+                          variants={STAGGER_ITEM}
+                          initial={animationsEnabled ? "initial" : false}
+                          animate={animationsEnabled ? "animate" : false}
+                          className={["relative flex flex-col items-center", isDenseLayout ? "gap-0.5" : "gap-1.5"].join(" ")}
+                        >
+                          <div className="absolute top-8 h-16 w-20 rounded-full bg-slate-900/10 blur-xl" />
+                          <div className={["z-20 flex flex-col items-center", metaOrder, isDenseLayout ? "gap-0.5" : "gap-1"].join(" ")}>
+                            {playerMeta}
+                          </div>
+                          <div
+                            className={[
+                              "rounded-t-full border border-slate-300/80 bg-gradient-to-b from-slate-100 to-slate-300 shadow-sm",
+                              isDenseLayout ? "h-2 w-14" : "h-2 w-14 sm:h-2.5 sm:w-[72px]",
+                            ].join(" ")}
+                          />
+                          <div
+                            className={[
+                              "relative flex items-center justify-center rounded-xl border-2 font-black shadow-lg transition-all",
+                              isDenseLayout ? "h-14 w-11 text-base" : "h-16 w-12 text-base sm:h-[70px] sm:w-14 sm:text-lg",
+                              nudgedUserId === uid ? "ring-4 ring-amber-300 ring-offset-2 ring-offset-emerald-50" : "",
+                              revealed && p.vote !== null
+                                ? "border-emerald-400 bg-white text-gray-950 shadow-emerald-900/10"
+                                : revealed
+                                  ? "border-gray-200 bg-gray-50 text-gray-400"
+                                  : p.hasVoted
+                                    ? `bg-gradient-to-br text-white ${seatAccent.voted}`
+                                    : "border-gray-200 bg-white text-gray-300",
+                            ].join(" ")}
+                          >
+                            <span
+                              className={[
+                                "absolute top-2 h-1.5 w-7 rounded-full",
+                                isLeftSeat ? "right-2" : "left-2",
+                                seatAccent.rail,
+                              ].join(" ")}
+                            />
+                            <span
+                              className={[
+                                "absolute -top-2 flex h-7 w-7 items-center justify-center rounded-full border text-sm shadow",
+                                isLeftSeat ? "-left-2" : "-right-2",
+                                seatAccent.avatar,
+                              ].join(" ")}
+                            >
+                              {getAvatar(uid, avatarTheme)}
+                            </span>
+                            <span>{revealed ? (p.vote ?? "–") : p.hasVoted ? "✓" : "·"}</span>
+                            {!revealed && p.hasVoted && (
+                              <span className="absolute bottom-1 h-1 w-8 rounded-full bg-white/45" />
+                            )}
+                          </div>
+                        </motion.div>
                       </div>
-                      </motion.div>
-                    </div>
-                  );
-                })}
-
-                {/* Center content */}
-                <div className={tableLayerClass}>
-                <div className="pointer-events-none absolute left-1/2 z-20 w-[62%] -translate-x-1/2 -translate-y-1/2 px-4 text-center" style={{ top: `${seatingProfile.centerY}%` }}>
-                  <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-100/90">Planning Table</p>
-                  <p className="mt-1 truncate text-sm font-black text-white drop-shadow-sm sm:text-lg">
-                    {currentStory || "Set a story to start voting"}
-                  </p>
-                  <div className="mx-auto mt-3 flex max-w-[220px] items-center justify-center gap-1.5 rounded-full border border-white/10 bg-black/15 px-2.5 py-1 text-[10px] font-semibold text-emerald-50 sm:gap-2 sm:px-3 sm:text-xs">
-                    <span className="sm:hidden">{votedCount}/{totalCount}</span>
-                    <span className="hidden sm:inline">{votedCount}/{totalCount} voted</span>
-                    <span className="h-1 w-1 rounded-full bg-emerald-200" />
-                    <span className="sm:hidden">{tableStatusShortLabel}</span>
-                    <span className="hidden sm:inline">{tableStatusLabel}</span>
-                  </div>
-                  {revealCountdown !== null && (
-                    <div className="mt-3 inline-flex h-14 w-14 items-center justify-center rounded-full border-4 border-emerald-200 bg-white text-3xl font-black text-emerald-900 shadow-xl">
-                      {revealCountdown}
-                    </div>
-                  )}
-                  {nudgeNotice && (
-                    <div className="pointer-events-auto mt-3 inline-block rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs text-amber-900 shadow-sm">
-                      <strong>{nudgeNotice.fromName}</strong> nudged <strong>{nudgeNotice.targetName}</strong>: {nudgeNotice.message}
-                    </div>
-                  )}
-                </div>
-                </div>
+                    );
+                  })}
                 </div>
               </motion.div>
             </div>
