@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import TrackedLink from "@/components/TrackedLink";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
@@ -96,12 +97,14 @@ export default function PricingPage() {
             A curated bundle of Jira-ready stories, bug reports, acceptance criteria, Scrum checklists, and AI prompts. Regular price €29.
           </p>
         </div>
-        <Link
+        <TrackedLink
           href="/packs/jira-agile-starter-pack"
+          label="View Starter Pack"
+          eventParams={{ surface: "pricing_offer", placement: "after_plans" }}
           className="mt-4 inline-block whitespace-nowrap rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white hover:bg-blue-700 md:mt-0"
         >
           View the starter pack
-        </Link>
+        </TrackedLink>
       </div>
 
       <div className="text-center mt-10">
