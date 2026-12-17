@@ -12,6 +12,7 @@ import { scoreBugReport, QualityResult } from "@/lib/ticketQuality";
 import OutputFeedback from "@/components/OutputFeedback";
 import ToolStepCard from "@/components/ToolStepCard";
 import ToolSuccessBanner from "@/components/ToolSuccessBanner";
+import TrackedLink from "@/components/TrackedLink";
 import ToolOutputActions from "@/components/ToolOutputActions";
 
 interface ParsedBugReport {
@@ -371,6 +372,7 @@ ${acceptanceCriteria}`;
 
 export default function BugReportConverter() {
   const markUsed = useToolUsage("bug_report");
+  const [copied, setCopied] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [input, setInput, inputDraft] = useSavedDraft("tool-draft-bug-report", "", textDraftSchema);
   const [output, setOutput, outputDraft] = useSavedDraft("tool-output-bug-report", "", textDraftSchema);
@@ -393,6 +395,7 @@ export default function BugReportConverter() {
 
     const generated = convertBugReport(input);
     const qualityResult = scoreBugReport(generated);
+    setCopied(false);
     setOutput(generated);
     setQuality(qualityResult);
     trackEvent("ticket_quality_scored", {
@@ -409,6 +412,7 @@ export default function BugReportConverter() {
     <div className="space-y-6">
       <DraftActions drafts={[inputDraft, outputDraft, qualityDraft]} onReset={() => {
         setError("");
+        setCopied(false);
         requestAnimationFrame(() => inputRef.current?.focus());
       }} />
       <div className="rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 via-white to-sky-50 p-5">
@@ -525,9 +529,23 @@ export default function BugReportConverter() {
               text={output}
               tool="bug_report"
               filename="jira-bug-report.md"
+              onCopied={() => setCopied(true)}
               onRegenerate={handleGenerate}
               canRegenerate={canGenerate}
             />
+            {copied && (
+              <p className="pt-2 text-sm text-slate-700">
+                Want a shared template for your team?{" "}
+                <TrackedLink
+                  href="/packs/jira-agile-starter-pack"
+                  label="bug_report_pack_preview"
+                  eventParams={{ surface: "bug_report", placement: "after_copy" }}
+                  className="font-medium text-blue-700 underline"
+                >
+                  Preview the €19 Jira &amp; Agile Starter Pack
+                </TrackedLink>
+              </p>
+            )}
           </div>
           <pre className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-sm text-gray-800 whitespace-pre-wrap overflow-auto">
             {output}

@@ -8,10 +8,12 @@ export default function CopyButton({
   label = "Copy",
   eventName = "copy_clicked",
   eventParams,
+  onCopied,
 }: {
   text: string;
   label?: string;
   eventName?: string;
+  onCopied?: () => void;
   eventParams?: Record<string, string | number | boolean>;
 }) {
   const [status, setStatus] = useState<"idle" | "copying" | "copied" | "manual">("idle");
@@ -40,6 +42,7 @@ export default function CopyButton({
     setStatus("copied");
     timer.current = setTimeout(() => setStatus("idle"), 2000);
     trackEvent(eventName, { label, text_length: text.length, ...eventParams });
+    onCopied?.();
   };
 
   return (

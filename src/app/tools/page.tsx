@@ -43,6 +43,7 @@ const toolGroups = [
       { title: "Jira CSV Builder and Validator", href: "/tools/jira-csv-builder" },
       { title: "User Story Generator", href: "/tools/user-story-generator" },
       { title: "Acceptance Criteria Generator", href: "/tools/acceptance-criteria-generator" },
+      { title: "Bug Severity Calculator", href: "/tools/bug-severity-calculator" },
       { title: "Bug Report Converter", href: "/tools/bug-report-to-jira-ticket-converter" },
       { title: "Definition of Done Checklist", href: "/tools/definition-of-done-checklist" },
     ],
@@ -112,6 +113,12 @@ const chooserRows = [
     tool: "Acceptance Criteria Generator",
     href: "/tools/acceptance-criteria-generator",
     next: "Copy Given/When/Then criteria into Jira.",
+  },
+  {
+    need: "Decide how soon to fix a bug",
+    tool: "Bug Severity Calculator",
+    href: "/tools/bug-severity-calculator",
+    next: "Add the suggested severity, priority and rationale to Jira.",
   },
   {
     need: "Convert bug notes into a Jira ticket",
@@ -231,6 +238,11 @@ export default function ToolsPage() {
             title="Sprint Planning Checklist"
             description="Check backlog readiness, team capacity, sprint goal clarity, and commitment before the sprint starts."
             href="/tools/sprint-planning-checklist"
+          />
+          <ToolCard
+            title="Bug Severity Calculator"
+            description="Estimate severity and priority separately and copy a triage note into Jira."
+            href="/tools/bug-severity-calculator"
           />
           <ToolCard
             title="Acceptance Criteria Generator"

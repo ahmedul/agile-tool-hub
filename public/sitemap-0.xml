@@ -48,7 +48,7 @@
 <url><loc>https://agiletoolhub.com/guides/avoiding-common-sprint-mistakes</loc><lastmod>2026-05-28T00:00:00.000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://agiletoolhub.com/guides/backlog-refinement-best-practices</loc><lastmod>2026-08-03T00:00:00.000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://agiletoolhub.com/guides/bug-report-vs-jira-ticket</loc><lastmod>2026-07-15T00:00:00.000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
-<url><loc>https://agiletoolhub.com/guides/bug-severity-vs-priority-jira-guide</loc><lastmod>2026-06-04T00:00:00.000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://agiletoolhub.com/guides/bug-severity-vs-priority-jira-guide</loc><lastmod>2026-12-17T00:00:00.000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://agiletoolhub.com/guides/code-review-best-practices-for-teams</loc><lastmod>2026-07-15T00:00:00.000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://agiletoolhub.com/guides/complete-guide-to-code-review-and-quality</loc><lastmod>2026-07-28T00:00:00.000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://agiletoolhub.com/guides/complete-guide-to-jira-ticket-quality</loc><lastmod>2026-07-15T00:00:00.000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
@@ -112,6 +112,7 @@
 <url><loc>https://agiletoolhub.com/tools</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://agiletoolhub.com/tools/acceptance-criteria-generator</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://agiletoolhub.com/tools/bug-report-to-jira-ticket-converter</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://agiletoolhub.com/tools/bug-severity-calculator</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://agiletoolhub.com/tools/daily-standup-generator</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://agiletoolhub.com/tools/definition-of-done-checklist</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://agiletoolhub.com/tools/event-storming</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>

@@ -10,6 +10,11 @@ export const tools = [
     href: "/tools/jira-csv-builder",
   },
   {
+    title: "Bug Severity Calculator",
+    description: "Estimate severity and priority separately and copy a triage note into Jira.",
+    href: "/tools/bug-severity-calculator",
+  },
+  {
     title: "Bug Report to Jira Ticket Converter",
     description: "Paste messy bug notes and get a clean, structured Jira ticket instantly.",
     href: "/tools/bug-report-to-jira-ticket-converter",
