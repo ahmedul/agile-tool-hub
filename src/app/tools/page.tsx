@@ -43,6 +43,7 @@ const toolGroups = [
       { title: "Jira CSV Builder and Validator", href: "/tools/jira-csv-builder" },
       { title: "User Story Generator", href: "/tools/user-story-generator" },
       { title: "Acceptance Criteria Generator", href: "/tools/acceptance-criteria-generator" },
+      { title: "Test Case Generator", href: "/tools/test-case-generator" },
       { title: "Bug Severity Calculator", href: "/tools/bug-severity-calculator" },
       { title: "Bug Report Converter", href: "/tools/bug-report-to-jira-ticket-converter" },
       { title: "Definition of Done Checklist", href: "/tools/definition-of-done-checklist" },
@@ -113,6 +114,12 @@ const chooserRows = [
     tool: "Acceptance Criteria Generator",
     href: "/tools/acceptance-criteria-generator",
     next: "Copy Given/When/Then criteria into Jira.",
+  },
+  {
+    need: "Turn acceptance criteria into tests",
+    tool: "Test Case Generator",
+    href: "/tools/test-case-generator",
+    next: "Review positive, negative and boundary cases before exporting them.",
   },
   {
     need: "Decide how soon to fix a bug",
@@ -238,6 +245,11 @@ export default function ToolsPage() {
             title="Sprint Planning Checklist"
             description="Check backlog readiness, team capacity, sprint goal clarity, and commitment before the sprint starts."
             href="/tools/sprint-planning-checklist"
+          />
+          <ToolCard
+            title="Test Case Generator"
+            description="Turn acceptance criteria into editable QA test cases and export Markdown or CSV."
+            href="/tools/test-case-generator"
           />
           <ToolCard
             title="Bug Severity Calculator"

@@ -1,12 +1,13 @@
 import type { ReviewKind } from "@/lib/ticket-review";
 
-export type ToolHandoff = { kind: "review"; text: string; reviewKind: ReviewKind } | { kind: "csv"; summary: string; description: string; workType: string };
+export type ToolHandoff = { kind: "cases"; text: string } | { kind: "review"; text: string; reviewKind: ReviewKind } | { kind: "csv"; summary: string; description: string; workType: string };
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 const key = (kind: ToolHandoff["kind"]) => `ath-transfer-${kind}`;
 const validText = (value: unknown): value is string => typeof value === "string" && value.length <= 50_000;
 const valid = (value: unknown): value is ToolHandoff => {
   if (!value || typeof value !== "object") return false;
   const item = value as Record<string, unknown>;
+  if (item.kind === "cases") return validText(item.text) && !!item.text.trim();
   return item.kind === "review" ? validText(item.text) && !!item.text.trim() && ["bug", "story", "criteria"].includes(String(item.reviewKind))
     : item.kind === "csv" && validText(item.summary) && validText(item.description) && typeof item.workType === "string" && item.workType.length <= 60;
 };

@@ -32,7 +32,7 @@ export default function ToolOutputActions({
   canRegenerate = true,
 }: ToolOutputActionsProps) {
   const [downloadStatus, setDownloadStatus] = useState<"idle" | "started" | "error">("idle");
-  const [transferFailed, setTransferFailed] = useState(false);
+  const [transferFailed, setTransferFailed] = useState<"cases" | "review" | null>(null);
   const router = useRouter();
   const reviewKinds: Record<string, ReviewKind> = { bug_report: "bug", user_story: "story", acceptance_criteria: "criteria" };
   const reviewKind = reviewKinds[tool];
@@ -76,8 +76,13 @@ export default function ToolOutputActions({
         <button type="button" onClick={download} className="rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50">
           {format === "markdown" ? "Download Markdown" : format === "csv" ? "Download CSV" : "Download text"}
         </button>
+        {tool === "acceptance_criteria" && <button type="button" className="rounded border border-blue-300 px-4 py-2 text-sm text-blue-700 hover:bg-blue-50" onClick={() => {
+          if (!saveToolHandoff({ kind: "cases", text })) { setTransferFailed("cases"); return; }
+          trackEvent("tool_handoff", { from: tool, to: "test_case_generator" });
+          router.push("/tools/test-case-generator");
+        }}>Create test cases</button>}
         {reviewKind && <button type="button" className="rounded border border-blue-300 px-4 py-2 text-sm text-blue-700 hover:bg-blue-50" onClick={() => {
-          if (!saveToolHandoff({ kind: "review", text, reviewKind })) { setTransferFailed(true); return; }
+          if (!saveToolHandoff({ kind: "review", text, reviewKind })) { setTransferFailed("review"); return; }
           trackEvent("tool_handoff", { from: tool, to: "jira_ticket_quality_checker" });
           router.push("/tools/jira-ticket-quality-checker");
         }}>Review this result</button>}
@@ -88,7 +93,9 @@ export default function ToolOutputActions({
       {downloadStatus === "error" && (
         <p role="alert" className="text-sm text-red-700">Could not start the download. Copy the result instead.</p>
       )}
-      {transferFailed && <p role="alert" className="text-sm text-red-700">The temporary transfer could not be saved. Copy the result, then paste it into the <Link href="/tools/jira-ticket-quality-checker" className="underline">Ticket Quality Checker</Link>.</p>}
+      {transferFailed && <p role="alert" className="text-sm text-red-700">The temporary transfer could not be saved. Copy the result, then paste it into the {transferFailed === "cases"
+        ? <Link href="/tools/test-case-generator" className="underline">Test Case Generator</Link>
+        : <Link href="/tools/jira-ticket-quality-checker" className="underline">Ticket Quality Checker</Link>}.</p>}
     </div>
   );
 }

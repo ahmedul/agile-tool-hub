@@ -100,7 +100,7 @@
 <url><loc>https://agiletoolhub.com/templates/jira-bug-report-template</loc><lastmod>2026-07-13T00:00:00.000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://agiletoolhub.com/templates/jira-csv-import-template</loc><lastmod>2026-11-01T00:00:00.000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://agiletoolhub.com/templates/kanban-board-template</loc><lastmod>2026-05-24T00:00:00.000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
-<url><loc>https://agiletoolhub.com/templates/qa-test-case-template</loc><lastmod>2026-05-23T00:00:00.000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://agiletoolhub.com/templates/qa-test-case-template</loc><lastmod>2026-12-17T00:00:00.000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://agiletoolhub.com/templates/qa-to-dev-handoff-template</loc><lastmod>2026-05-28T00:00:00.000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://agiletoolhub.com/templates/security-code-review-template</loc><lastmod>2026-05-27T00:00:00.000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://agiletoolhub.com/templates/sprint-planning-template</loc><lastmod>2026-07-29T00:00:00.000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
@@ -124,6 +124,7 @@
 <url><loc>https://agiletoolhub.com/tools/sprint-planning-checklist</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://agiletoolhub.com/tools/sprint-planning-tools</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://agiletoolhub.com/tools/story-point-calculator</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://agiletoolhub.com/tools/test-case-generator</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://agiletoolhub.com/tools/user-story-generator</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://agiletoolhub.com/tools/user-story-mapping</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://agiletoolhub.com/tools/velocity-tracker</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
