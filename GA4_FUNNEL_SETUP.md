@@ -63,3 +63,15 @@ Start completion measurement with the bug converter. Filter to the same tool and
 
 4. The end is exclusive. The script reads Stripe's [last 30 days of events](https://docs.stripe.com/api/events/list) and counts each paid single-payment Checkout Session once within the window, using the paid completion or delayed success event time. Gross EUR sums actual charged totals including any tax, before refunds and fees. Reconcile refunds, test activity and currency exceptions separately. For older weeks use provider reports. Record confirmed delivery for the same orders only with fulfillment evidence. Leave unknown cells blank on errors or missing access.
 5. Check any external GA4 `purchase` integration against provider totals by unique transaction and amount. Never trigger a sale from a browser click or thank-you page load. The local script sends no analytics and delivers no files. See [Stripe's post-payment guidance](https://docs.stripe.com/payment-links/post-payment).
+
+## Check reported GA4 purchases
+
+The site records the outbound checkout click. It has no payment-confirmed event sender. Verify any external integration using the Events report filtered to the exact event name `purchase`. Compare its transaction IDs and amounts privately with paid Stripe orders. If a paid test is missing, check consent, internal traffic filters and any external event sender before concluding why.
+
+For a read-only [GA4 Data API report](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/runReport), set `GA4_PROPERTY_ID` to the numeric property ID and `GA4_READ_TOKEN` to a short-lived OAuth token with `analytics.readonly` scope in your local shell. Keep both out of version control and public environment variables. Run the following for a full week.
+
+```sh
+node scripts/review-ga4-purchases.mjs 2026-12-18 2026-12-24
+```
+
+Both GA4 dates are inclusive in the property timezone. For Stripe use the start of December 25 as the exclusive end in the same timezone. This property-wide report includes every product. It counts visible purchase events, unique transaction IDs, missing IDs, repeated IDs and gross EUR before refunds. GA4 may already have deduplicated events. The script prints no transaction IDs. Matching totals alone cannot verify individual orders. Keep the Stripe figures as the sales record and investigate discrepancies. No reported events means tracking remains unproven until a known paid order matches.
