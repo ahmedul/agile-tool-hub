@@ -35,3 +35,13 @@ it("keeps blocked browser storage from throwing", () => {
   expect(saveToolHandoff({ kind: "review", reviewKind: "story", text: "text" }, blocked)).toBe(false);
   expect(consumeToolHandoff("review", blocked).error).toContain("paste");
 });
+
+it("passes acceptance criteria only to the test case editor and consumes them once", () => {
+  const storage = store();
+  const data = { kind: "cases", text: "Given A\nWhen B\nThen C" } as const;
+  expect(saveToolHandoff(data, storage)).toBe(true);
+  expect(consumeToolHandoff("review", storage)).toEqual({});
+  expect(consumeToolHandoff("cases", storage).payload).toEqual(data);
+  expect(consumeToolHandoff("cases", storage)).toEqual({});
+  expect(saveToolHandoff({ kind: "cases", text: "  " }, storage)).toBe(false);
+});

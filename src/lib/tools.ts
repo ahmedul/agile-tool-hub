@@ -10,6 +10,11 @@ export const tools = [
     href: "/tools/jira-csv-builder",
   },
   {
+    title: "Test Case Generator",
+    description: "Turn acceptance criteria into editable QA test cases and export Markdown or CSV.",
+    href: "/tools/test-case-generator",
+  },
+  {
     title: "Bug Severity Calculator",
     description: "Estimate severity and priority separately and copy a triage note into Jira.",
     href: "/tools/bug-severity-calculator",
