@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 import CopyButton from "@/components/CopyButton";
-import TrackedLink from "@/components/TrackedLink";
+import PackCheckout from "@/components/PackCheckout";
 
 export const metadata: Metadata = buildMetadata({
   title: "Jira & Agile Starter Pack | Ready-to-Use Team Templates",
@@ -51,15 +51,7 @@ export default function JiraAgileStarterPackPage() {
           <p className="mt-1 text-sm font-medium text-blue-800">Early-access price · regular price €29</p>
           <p className="mt-4 text-sm leading-6 text-slate-700">One ZIP with 11 editable Markdown files. Includes a licence for you and your small team.</p>
           {packCheckoutUrl ? (
-            <TrackedLink
-              href={packCheckoutUrl}
-              label="starter_pack_checkout"
-              eventName="checkout_start"
-              eventParams={{ product: "jira_agile_starter_pack", price: 19, currency: "EUR" }}
-              className="mt-6 block rounded-lg bg-blue-700 px-5 py-3 text-center font-semibold text-white hover:bg-blue-800"
-            >
-              Get the pack for €19
-            </TrackedLink>
+            <PackCheckout url={packCheckoutUrl} enabled={process.env.NEXT_PUBLIC_PACK_ANALYTICS === "true"} />
           ) : (
             <p className="mt-6 rounded-lg border border-blue-300 bg-white px-4 py-3 text-center text-sm font-medium text-blue-900">
               Checkout is being prepared
