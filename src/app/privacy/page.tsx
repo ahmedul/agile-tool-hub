@@ -24,7 +24,7 @@ export default function PrivacyPage() {
 
       <div className="prose prose-gray max-w-none">
         <p>
-          Last updated: October 29, 2026
+          Last updated December 17, 2026
         </p>
 
         <h2>1. Overview</h2>
@@ -68,6 +68,19 @@ export default function PrivacyPage() {
         <p>
           We use website analytics to understand aggregate traffic and feature usage trends. This helps
           us improve content and tools.
+        </p>
+        <p>
+          We measure checkout clicks separately. If you choose to share purchase and refund activity,
+          we add an encrypted reference to your Stripe checkout link. This lets us send Google Analytics
+          the product, amount, currency, time, a hashed transaction ID and your analytics identifiers.
+          We exclude your name, email and card details from these events. You can buy and download the
+          pack without selecting this option.
+        </p>
+        <p>
+          We keep a limited delivery record in Supabase to prevent duplicate events and match refunds.
+          Refunds may arrive first, so we temporarily keep their amount, time and hashed identifiers even
+          when we have no matching purchase. We schedule unmatched refunds for deletion after three days
+          and other delivery records after 180 days.
         </p>
         <p>
           Agent API requests may also produce aggregate server logs containing the tool name, response

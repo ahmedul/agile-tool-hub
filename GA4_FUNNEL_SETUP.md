@@ -20,6 +20,8 @@ Updated: 2026-12-17
 | `starter_pack_impression` | At least half the Starter Pack link entered the viewport once per mounted link | `product`, `surface`, `placement` |
 | `starter_pack_sample_copy` | Clipboard writing succeeded for the free sample on the pack page | `label`, `text_length` |
 | `checkout_start` | The starter-pack checkout link was clicked | `product`, `price`, `currency` |
+| `purchase` | Stripe confirmed an eligible opted-in payment | `transaction_id`, `currency`, `value`, `items` |
+| `refund` | Stripe confirmed a full or partial refund for a tracked payment | `transaction_id`, `currency`, `value` |
 
 Usage and copy tracking covers the story-point, bug severity and capacity calculators, both interactive checklists, the three ticket generators, daily standup generation, and velocity tracking. `tool_used` excludes draft restoration and passive page views. Repeated calculations can produce several `generator_run` events but only one `tool_used` event per mounted tool. Copies remain separate events.
 
@@ -66,7 +68,7 @@ Start completion measurement with the bug converter. Filter to the same tool and
 
 ## Check reported GA4 purchases
 
-The site records the outbound checkout click. It has no payment-confirmed event sender. Verify any external integration using the Events report filtered to the exact event name `purchase`. Compare its transaction IDs and amounts privately with paid Stripe orders. If a paid test is missing, check consent, internal traffic filters and any external event sender before concluding why.
+The optional [Stripe webhook](docs/stripe-ga4.md) reports eligible purchases and refunds separately from outbound clicks. Verify the configured integration using the Events report filtered to the exact event name `purchase`. Compare its transaction IDs and amounts privately with paid Stripe orders. If a paid test is missing, check consent, internal traffic filters and any external event sender before concluding why.
 
 For a read-only [GA4 Data API report](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/runReport), set `GA4_PROPERTY_ID` to the numeric property ID and `GA4_READ_TOKEN` to a short-lived OAuth token with `analytics.readonly` scope in your local shell. Keep both out of version control and public environment variables. Run the following for a full week.
 

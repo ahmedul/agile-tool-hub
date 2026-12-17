@@ -29,5 +29,15 @@ export async function GET(request: Request) {
     if (error) return Response.json({ error: `Could not clean up ${toolType} sessions.` }, { status: 500 });
     deleted[toolType] = count ?? 0;
   }
+  if (process.env.STRIPE_ANALYTICS_MODE) {
+    const daysAgo = (days: number) => new Date(Date.now() - days * 86400000).toISOString();
+    const events = () => supabase.from("stripe_ga4_events").delete({ count: "exact" });
+    const unmatched = await events().eq("kind", "refund").eq("state", "pending").lt("created_at", daysAgo(3));
+    const expired = await events().lt("created_at", daysAgo(180));
+    if (unmatched.error || expired.error) {
+      return Response.json({ error: "Could not clean up analytics records." }, { status: 500 });
+    }
+    deleted.stripe_ga4_events = (unmatched.count ?? 0) + (expired.count ?? 0);
+  }
   return Response.json({ deleted, retentionDays: RETENTION_DAYS });
 }
