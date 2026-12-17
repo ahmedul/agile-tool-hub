@@ -15,6 +15,7 @@ interface ToolOutputActionsProps {
   format?: "markdown" | "jira" | "csv";
   copyLabel?: string;
   eventParams?: Record<string, string | number | boolean>;
+  onCopied?: () => void;
   onRegenerate?: () => void;
   canRegenerate?: boolean;
 }
@@ -26,6 +27,7 @@ export default function ToolOutputActions({
   format = "markdown",
   copyLabel = "Copy for Jira",
   eventParams,
+  onCopied,
   onRegenerate,
   canRegenerate = true,
 }: ToolOutputActionsProps) {
@@ -70,7 +72,7 @@ export default function ToolOutputActions({
             Regenerate
           </button>
         )}
-        <CopyButton text={text} label={copyLabel} eventName="output_copy" eventParams={analyticsParams} />
+        <CopyButton onCopied={onCopied} text={text} label={copyLabel} eventName="output_copy" eventParams={analyticsParams} />
         <button type="button" onClick={download} className="rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50">
           {format === "markdown" ? "Download Markdown" : format === "csv" ? "Download CSV" : "Download text"}
         </button>

@@ -10,6 +10,8 @@ keywords:
   - bug severity levels
   - jira priority levels
 relatedLinks:
+  - title: "Bug Severity Calculator"
+    href: "/tools/bug-severity-calculator"
   - title: "Jira Bug Report Template"
     href: "/templates/jira-bug-report-template"
   - title: "QA Handoff Checklist"
@@ -31,12 +33,14 @@ relatedLinks:
   - title: "Definition of Ready Template"
     href: "/templates/definition-of-ready-template"
 publishedAt: "2026-05-27"
-updatedAt: "2026-06-04"
+updatedAt: "2026-12-17"
 ---
 
 ## Bug Severity vs Priority: What's the Difference?
 
-Many teams confuse **severity** (how bad is the bug?) and **priority** (how soon should we fix it?). These are two separate dimensions that work together to determine when a bug gets fixed.
+**Severity** describes the impact on users. **Priority** tells the team how soon to act. A typo on a launch page can stay low severity even when it needs fixing before tomorrow’s announcement.
+
+[Try the Bug Severity Calculator](/tools/bug-severity-calculator) to compare a checkout outage, an export workaround and a launch typo, then copy your reasoning into Jira.
 
 ### Quick Definition
 
@@ -51,7 +55,7 @@ Many teams confuse **severity** (how bad is the bug?) and **priority** (how soon
 
 **Severity** describes the technical impact of the bug. It's usually set by QA when reporting.
 
-### Severity 1: Critical (P0)
+### Severity 1: Critical (S1)
 
 **Impact:** System-wide failure. Users cannot use the product at all.
 
@@ -243,18 +247,14 @@ Description: No functional impact.
 
 ## How Severity and Priority Work Together
 
-Think of it like hospital triage:
+Compare the last two rows. The typo has the same impact in both cases. The launch date changes the cost of waiting.
 
-| Severity | Priority | Scenario | Action |
+| Scenario | Severity | Priority | Next action |
 |---|---|---|---|
-| **Critical** | Highest | Patient dying NOW | Emergency surgery immediately |
-| **Critical** | High | Patient needs immediate surgery but ER is full | In queue, but as soon as slot opens |
-| **High** | Highest | Major surgery needed, patient is deteriorating | Schedule today if possible |
-| **High** | Medium | Major issue but stable, planned surgery | Schedule this week |
-| **Medium** | High | Broken arm, severe pain, but not life-threatening | Today if time, tomorrow ok |
-| **Medium** | Medium | Broken arm, can wait a few days | This week |
-| **Low** | Medium | Sprained ankle, very annoying but functional | This week when convenient |
-| **Low** | Low | Paper cut | When someone has time |
+| Checkout fails for everyone with no alternative | S1 Critical | P1 Highest | Escalate and restore checkout |
+| Export fails in one view, but the reports tab exports the same file | S3 Medium | P3 Medium | Document the workaround and plan a fix |
+| Typo on a landing page ahead of tomorrow’s campaign | S4 Low | P2 High | Agree on a correction before launch |
+| Same typo on an archived campaign page | S4 Low | P4 Low | Add it to the polish backlog |
 
 ---
 
@@ -262,11 +262,13 @@ Think of it like hospital triage:
 
 ### Scenario: "Payment confirmation page is blank"
 
+First check whether orders are actually failing. A blank confirmation screen alone does not establish that payment failed. In this example, order logs confirm that no new orders are completing.
+
 **First, determine Severity:**
 - Users cannot complete purchases
 - Core functionality broken
 - Affects all users trying to buy
-- **→ Severity: Critical (P0)** ✓
+- **→ Severity: Critical (S1)** ✓
 
 **Next, determine Priority:**
 - Is this in production? Yes, live on the website
@@ -285,6 +287,8 @@ Action: Fix immediately, deploy ASAP
 ---
 
 ### Another Scenario: "Typo in export file header"
+
+First check whether orders are actually failing. A blank confirmation screen alone does not establish that payment failed. In this example, order logs confirm that no new orders are completing.
 
 **First, determine Severity:**
 - Export still works
@@ -318,10 +322,10 @@ In **Jira → Project Settings → Fields**, add/configure:
 Field: Severity
 Type: Dropdown / Radio
 Options:
-  - Critical (P0)
-  - High (P1)
-  - Medium (P2)
-  - Low (P3)
+  - Critical (S1)
+  - High (S2)
+  - Medium (S3)
+  - Low (S4)
 
 Field: Priority (built-in)
 Type: Dropdown

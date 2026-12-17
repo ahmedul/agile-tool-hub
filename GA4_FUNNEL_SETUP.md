@@ -8,7 +8,7 @@ Updated: 2026-12-17
 |---|---|---|
 | `content_cta_click` | A tracked article, quick-link, or offer link was clicked | `surface`, `href`, `category` where available |
 | `tool_used` | First deliberate interaction with a local tool per page mount | `tool`, `mode` |
-| `generator_run` | A local generator or velocity calculation ran | `tool`, `mode` |
+| `generator_run` | A local generator or calculator ran | `tool`, `mode` |
 | `output_copy` | Clipboard writing succeeded for a tool result | `tool`, `mode`, `output_length` |
 | `template_copy` | Clipboard writing succeeded for a selected template section | `template_slug`, `section`, `format` |
 | `session_created` | A collaboration link was created | `tool` |
@@ -18,9 +18,10 @@ Updated: 2026-12-17
 | `output_feedback` | A user selected an output usefulness vote | `tool`, `mode`, `useful` |
 | `feedback_text_submitted` | A short written feedback response was submitted | `tool`, `mode`, `text_length` |
 | `starter_pack_impression` | At least half the Starter Pack link entered the viewport once per mounted link | `product`, `surface`, `placement` |
+| `starter_pack_sample_copy` | Clipboard writing succeeded for the free sample on the pack page | `label`, `text_length` |
 | `checkout_start` | The starter-pack checkout link was clicked | `product`, `price`, `currency` |
 
-Usage and copy tracking covers the story-point and capacity calculators, both interactive checklists, the three ticket generators, daily standup generation, and velocity tracking. `tool_used` excludes draft restoration and passive page views. Repeated calculations can produce several `generator_run` events but only one `tool_used` event per mounted tool. Copies remain separate events.
+Usage and copy tracking covers the story-point, bug severity and capacity calculators, both interactive checklists, the three ticket generators, daily standup generation, and velocity tracking. `tool_used` excludes draft restoration and passive page views. Repeated calculations can produce several `generator_run` events but only one `tool_used` event per mounted tool. Copies remain separate events.
 
 Do not send names, ticket text, workshop IDs, or free-text feedback as event parameters. Page URLs are still part of normal GA4 page measurement. A checkout click is not a confirmed purchase; purchase measurement requires the payment system's success signal.
 
@@ -36,7 +37,7 @@ Choose key events deliberately. Successful `output_copy` and `template_copy` act
 2. **Generator output:** tool `page_view` → `generator_run` → `output_copy`. Compare by `tool` and `mode`.
 3. **Template value:** template `page_view` → `template_copy`, broken down by `template_slug` and `format`. Copying a template can be a complete successful visit.
 4. **Collaboration:** landing-page `page_view` → `session_created`; separately inspect explicit `session_joined` for EventStorming and Story Mapping. A created URL does not establish that a team used it.
-5. **Paid offer:** `starter_pack_impression` → `content_cta_click` with `product=jira_agile_starter_pack` → `page_view` on `/packs/jira-agile-starter-pack` → `checkout_start`. Split by `homepage_offer`, `pricing_offer` and `article_cta` plus page path. Direct product arrivals can skip the first two steps. Existing generic click events keep their name. Check historical clicks by destination if that parameter is available.
+5. **Paid offer:** `starter_pack_impression` → `content_cta_click` with `product=jira_agile_starter_pack` → `page_view` on `/packs/jira-agile-starter-pack` → `checkout_start`. Split by `homepage_offer`, `pricing_offer`, `article_cta` and the bug converter’s `surface=bug_report`, `placement=after_copy` link plus page path. For this placement, count only sessions with a successful bug report copy as eligible for exposure. Treat `starter_pack_sample_copy` as a separate sample interaction. Direct product arrivals can skip the first two steps. Existing generic click events keep their name. Check historical clicks by destination if that parameter is available.
 
 Use unique users or sessions as the funnel denominator, not raw event totals. Eleven key events do not necessarily mean eleven converted users. Review source, device, and landing-page cohorts over matching periods. Keep internal/testing traffic filtered out of production reports.
 

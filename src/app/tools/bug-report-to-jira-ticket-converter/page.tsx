@@ -97,6 +97,7 @@ export default function BugReportConverterPage() {
         <div className="mt-10 border-t border-gray-200 pt-8">
           <h2 className="text-lg font-semibold text-gray-800 mb-4">Related resources</h2>
           <ul className="space-y-2">
+            <li><Link href="/tools/bug-severity-calculator" className="text-blue-600 hover:underline">→ Bug Severity Calculator</Link></li>
             <li><Link href="/templates/jira-bug-report-template" className="text-blue-600 hover:underline">→ Jira Bug Report Template</Link></li>
             <li><Link href="/examples/bug-report-example-for-web-application" className="text-blue-600 hover:underline">→ Bug Report Example for Web Application</Link></li>
             <li><Link href="/guides/how-to-write-a-good-jira-ticket" className="text-blue-600 hover:underline">→ How to Write a Good Jira Ticket</Link></li>
