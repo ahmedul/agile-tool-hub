@@ -1,6 +1,6 @@
 # GA4 measurement for AgileToolHub
 
-Updated: 2026-12-17
+Updated: 2026-12-18
 
 ## Event definitions
 
@@ -17,7 +17,7 @@ Updated: 2026-12-17
 | `output_export` | EventStorming or Story Mapping invoked PDF export | `tool`, `format`, `card_count` |
 | `output_feedback` | A user selected an output usefulness vote | `tool`, `mode`, `useful` |
 | `feedback_text_submitted` | A short written feedback response was submitted | `tool`, `mode`, `text_length` |
-| `starter_pack_impression` | At least half the Starter Pack link entered the viewport once per mounted link | `product`, `surface`, `placement` |
+| `starter_pack_impression` | At least half the Starter Pack link entered the viewport once per mounted link | `product`, `surface`, `placement`, `template_slug` where available |
 | `starter_pack_sample_copy` | Clipboard writing succeeded for the free sample on the pack page | `label`, `text_length` |
 | `checkout_start` | The starter-pack checkout link was clicked | `product`, `price`, `currency` |
 | `purchase` | Stripe confirmed an eligible opted-in payment | `transaction_id`, `currency`, `value`, `items` |
@@ -39,13 +39,24 @@ Choose key events deliberately. Successful `output_copy` and `template_copy` act
 2. **Generator output:** tool `page_view` → `generator_run` → `output_copy`. Compare by `tool` and `mode`.
 3. **Template value:** template `page_view` → `template_copy`, broken down by `template_slug` and `format`. Copying a template can be a complete successful visit.
 4. **Collaboration:** landing-page `page_view` → `session_created`; separately inspect explicit `session_joined` for EventStorming and Story Mapping. A created URL does not establish that a team used it.
-5. **Paid offer:** `starter_pack_impression` → `content_cta_click` with `product=jira_agile_starter_pack` → `page_view` on `/packs/jira-agile-starter-pack` → `checkout_start`. Split by `homepage_offer`, `pricing_offer`, `article_cta` and the bug converter’s `surface=bug_report`, `placement=after_copy` link plus page path. For this placement, count only sessions with a successful bug report copy as eligible for exposure. Treat `starter_pack_sample_copy` as a separate sample interaction. Direct product arrivals can skip the first two steps. Existing generic click events keep their name. Check historical clicks by destination if that parameter is available.
+5. **Paid offer** — Follow `starter_pack_impression` → `content_cta_click` with `product=jira_agile_starter_pack` → `page_view` on `/packs/jira-agile-starter-pack` → `checkout_start`. Split by surface and page path. Keep `homepage_offer`, `pricing_offer`, `article_cta` and the two offers below separate. Treat `starter_pack_sample_copy` as a separate sample interaction. Direct product arrivals can skip the first two steps. Check historical clicks by destination if that parameter is available.
+
+For `placement=after_copy`, count a session as eligible only after a successful copy on the corresponding page.
+
+| Surface | Required copy | Offer filters for both impressions and clicks |
+|---|---|---|
+| Bug converter | `output_copy` on the bug converter | `surface=bug_report` |
+| Complete Jira Ticket | `template_copy` with `template_slug=complete-jira-ticket-template` | `surface=template` and `template_slug=complete-jira-ticket-template` |
+
+For Complete Jira Ticket, track the share of eligible sessions that saw the preview link and the share of exposed sessions that clicked it. Also monitor the share of all visits to that template with a successful free copy.
 
 Use unique users or sessions as the funnel denominator, not raw event totals. Eleven key events do not necessarily mean eleven converted users. Review source, device, and landing-page cohorts over matching periods. Keep internal/testing traffic filtered out of production reports.
 
 ## Validate after deployment
 
 Use GA4 DebugView or a browser analytics inspector to verify one example of each event. Confirm that copied outputs produce events only after clipboard success, restored drafts do not generate `tool_used`, and a second interaction on the same mounted tool does not generate a second `tool_used` event. Register custom dimensions before comparing tool cohorts.
+
+On `/templates/complete-jira-ticket-template`, check that the preview stays hidden on page load and when the browser blocks copying. Allow copying, copy a section and scroll the link into view. Copy another section and check for two `template_copy` events and one `starter_pack_impression`. Click the link and verify a single `content_cta_click` with `label=template_pack_preview` and a landing at the filled bug report in `#preview`.
 
 ## Scorecard rules
 
