@@ -22,9 +22,10 @@ export default function TrackedLink({
   ...linkProps
 }: TrackedLinkProps) {
   const link = useRef<HTMLAnchorElement>(null);
-  const isPack = linkProps.href === "/packs/jira-agile-starter-pack";
+  const isPack = typeof linkProps.href === "string" && linkProps.href.split("#", 1)[0] === "/packs/jira-agile-starter-pack";
   const surface = eventParams?.surface;
   const placement = eventParams?.placement;
+  const templateSlug = eventParams?.template_slug;
 
   useEffect(() => {
     const element = link.current;
@@ -32,11 +33,14 @@ export default function TrackedLink({
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some(entry => entry.intersectionRatio >= 0.5)) return;
       observer.disconnect();
-      trackEvent("starter_pack_impression", { product: "jira_agile_starter_pack", surface, placement });
+      trackEvent("starter_pack_impression", {
+        product: "jira_agile_starter_pack", surface, placement,
+        ...(templateSlug && { template_slug: templateSlug }),
+      });
     }, { threshold: 0.5 });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [isPack, surface, placement]);
+  }, [isPack, surface, placement, templateSlug]);
 
   return (
     <Link

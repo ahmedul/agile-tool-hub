@@ -1,8 +1,16 @@
 "use client";
 
 import CopyButton from "./CopyButton";
+import TrackedLink from "./TrackedLink";
 import { useState } from "react";
 import type { TemplateSection } from "@/lib/template-copy";
+
+const formats = [
+  ["markdown", "Copy Markdown"],
+  ["jira", "Copy for Jira"],
+  ["github", "Copy for GitHub"],
+  ["linear", "Copy for Linear"],
+] as const;
 
 interface TemplateCopyActionsProps {
   sections: TemplateSection[];
@@ -11,6 +19,7 @@ interface TemplateCopyActionsProps {
 
 export default function TemplateCopyActions({ sections, slug }: TemplateCopyActionsProps) {
   const [selected, setSelected] = useState(0);
+  const [copied, setCopied] = useState(false);
   const markdown = sections[selected]?.markdown ?? "";
   const csv = sections[selected]?.format === "csv";
   const params = { template_slug: slug, section: selected + 1 };
@@ -27,14 +36,16 @@ export default function TemplateCopyActions({ sections, slug }: TemplateCopyActi
         <div className="flex flex-wrap gap-2">
           {csv ? (
             <CopyButton key={`csv-${selected}`} text={markdown} label="Copy CSV" eventName="template_copy" eventParams={{ ...params, format: "csv" }} />
-          ) : (
-            <>
-              <CopyButton key={`markdown-${selected}`} text={markdown} label="Copy Markdown" eventName="template_copy" eventParams={{ ...params, format: "markdown" }} />
-              <CopyButton key={`jira-${selected}`} text={markdown} label="Copy for Jira" eventName="template_copy" eventParams={{ ...params, format: "jira" }} />
-              <CopyButton key={`github-${selected}`} text={markdown} label="Copy for GitHub" eventName="template_copy" eventParams={{ ...params, format: "github" }} />
-              <CopyButton key={`linear-${selected}`} text={markdown} label="Copy for Linear" eventName="template_copy" eventParams={{ ...params, format: "linear" }} />
-            </>
-          )}
+          ) : formats.map(([format, label]) => (
+            <CopyButton
+              key={`${format}-${selected}`}
+              text={markdown}
+              label={label}
+              eventName="template_copy"
+              eventParams={{ ...params, format }}
+              onCopied={() => setCopied(true)}
+            />
+          ))}
         </div>
       </div>
       {sections.length > 1 && (
@@ -44,6 +55,20 @@ export default function TemplateCopyActions({ sections, slug }: TemplateCopyActi
             {sections.map((section, index) => <option key={index} value={index}>{section.title}</option>)}
           </select>
         </label>
+      )}
+      {copied && slug === "complete-jira-ticket-template" && (
+        <aside className="mt-4 rounded-lg border border-blue-100 bg-blue-50 p-4 text-sm leading-6 text-slate-700">
+          <p className="font-semibold text-slate-950">Need more Jira templates for your team?</p>
+          <p>Get six editable templates, two Scrum checklists and five AI prompts.</p>
+          <TrackedLink
+            href="/packs/jira-agile-starter-pack#preview"
+            label="template_pack_preview"
+            eventParams={{ surface: "template", placement: "after_copy", template_slug: slug }}
+            className="mt-1 inline-block rounded-sm font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-4"
+          >
+            Preview the €19 Starter Pack <span aria-hidden="true">→</span>
+          </TrackedLink>
+        </aside>
       )}
     </div>
   );
