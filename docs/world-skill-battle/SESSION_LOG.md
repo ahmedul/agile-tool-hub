@@ -34,3 +34,14 @@ Reviewed rendered pages at 360, 390, 768 and 1440 pixel widths in English and Ge
 - Round result and personal best show the unit as "ms" instead of "MS". Empty progress slots no longer show dashes.
 - Picker: an empty search lists the chosen flag and popular flags before the full A–Z list. Hover highlighting applies only on hover-capable devices, so it no longer sticks on touch screens.
 - Checks: TypeScript and ESLint passed on the game, e2e and tests. 127 Vitest tests passed in 22 files, including the new picker-order test. Production build passed. All three Playwright journeys passed on the local production server. Native file sharing is untested on real iOS and Android hardware.
+
+## 2026-12-19 · P2-01 sessions and validated results
+
+Added the migration `supabase/migrations/20261219000000_world_skill_battle.sql` and two server routes, `/games/world-skill-battle/api/sessions` and `/api/results`. The server logic lives in `src/games/reflex/server`: rules, handlers, a store interface with an in-memory test store, and a Supabase adapter. Online mode is off unless `WSB_ONLINE=1` and the server Supabase keys are set. Otherwise the routes answer 503 and the game stays local. The client does not call these routes yet. That wiring ships with the world rankings in P2-02.
+
+- 23 new Vitest cases cover session issue and hashing, input validation, oversized bodies, the hourly limit, server median, country taken from the session, idempotent retries, 409 on changed resubmission, cross-player access (404), expiry (410) and the practice-only checks. The full suite passed with 150 tests in 23 files. TypeScript, ESLint and the production build passed, and all three Playwright journeys still pass.
+- Applied the migration to a throwaway `postgres:16-alpine` container with Supabase-like roles. Valid rows were accepted. Duplicate session results, four-round arrays, zero rounds, mismatched eligible and reason, orphan results and unhashed players were rejected. `anon` was denied reads and `service_role` was allowed them.
+- Checked the production server: both routes return 503 `offline` without configuration and GET returns 405. No service-role identifiers appear in `.next/static`, and the sitemap lists no API routes.
+- Not verified: the Supabase adapter against a real Supabase or PostgREST instance. Apply the migration to the project and run one game end to end before setting `WSB_ONLINE=1` in production.
+
+Next: P2-02 world rankings with client submission, then P2-03 challenge links.
