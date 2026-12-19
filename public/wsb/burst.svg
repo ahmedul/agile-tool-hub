@@ -1,0 +1,11 @@
+<svg viewBox="0 0 720 270" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<path id="star" d="M0 -12Q1 -1 11 0Q1 1 0 12Q-1 1 -11 0Q-1 -1 0 -12" fill="#6fffb5"/>
+<g id="wing">
+<path fill="#42fa9c" opacity=".32" d="M177 140L8 119L167 149ZM194 121L71 53L197 115ZM177 170L87 194L182 162Z"/>
+<path fill="#56fba6" d="M194 141L126 134L190 146ZM222 97L181 59L215 96Z"/>
+<use href="#star" x="170" y="188"/><use href="#star" transform="translate(103 91)scale(.62)"/>
+<path stroke="#ffcf41" stroke-width="4" d="M128 161l-9 5M206 47l-3 -8M65 136l-6 -2"/>
+</g></defs>
+<use href="#wing"/><use href="#wing" transform="translate(720 0)scale(-1 1)"/>
+</svg>

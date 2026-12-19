@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 
 const links = [
   ["/templates", "Templates"], ["/examples", "Examples"], ["/guides", "Guides"],
-  ["/docs", "Docs"], ["/tools", "Tools"], ["/apps", "Apps"], ["/about", "About"],
+  ["/docs", "Docs"], ["/tools", "Tools"], ["/apps", "Apps"], ["/games/world-skill-battle", "Games"], ["/about", "About"],
 ];
 
 export default function Header() {
@@ -37,7 +37,9 @@ export default function Header() {
           </button>
         </div>
         <nav id="main-navigation" aria-label="Main navigation" className={`${menuOpen ? "flex" : "hidden"} basis-full flex-col gap-1 border-t border-gray-100 pt-3 lg:order-2 lg:flex lg:basis-auto lg:flex-row lg:gap-4 lg:border-0 lg:pt-0`}>
-          {links.map(([href, label]) => (
+          {links.map(([href, label]) => href === "/games/world-skill-battle" ? (
+            <a key={href} href={href} className="rounded-lg px-2 py-2 text-sm font-medium text-gray-600 hover:text-blue-700 lg:px-0">{label}</a>
+          ) : (
             <Link key={href} href={href} onClick={() => setMenuOpen(false)} aria-current={pathname === href ? "page" : undefined} className={`rounded-lg px-2 py-2 text-sm font-medium hover:bg-blue-50 hover:text-blue-700 lg:px-0 lg:hover:bg-transparent ${pathname === href || pathname.startsWith(`${href}/`) ? "text-blue-700" : "text-gray-600"}`}>
               {label}
             </Link>

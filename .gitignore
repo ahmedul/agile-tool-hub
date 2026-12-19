@@ -48,3 +48,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Generated World Skill Battle flags and test output
+/public/wsb/flags/
+/playwright-report/
+/test-results/
