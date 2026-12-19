@@ -18,6 +18,7 @@ import {
   VolumeX,
   X,
   Zap,
+  Swords,
   RotateCcw,
   Share2,
   Plus,
@@ -34,14 +35,22 @@ import {
   type Device,
   type Upload,
 } from "../lib/online";
-import type { Copy } from "../copy/strings";
+import { fill, type Copy } from "../copy/strings";
+import type { Challenge } from "../server/store";
 import Picker, { Flag } from "./Picker";
 import { Rankings } from "./Rankings";
 import { Results } from "./Results";
 
 const stepIcons = [FlagTriangleRight, MousePointerClick, Trophy];
 
-export default function Battle({ t }: { t: Copy }) {
+export default function Battle({
+  t,
+  challenge,
+}: {
+  t: Copy;
+  /** Public data of the friend's stored result on a challenge page. */
+  challenge?: Challenge;
+}) {
   const [memory, setMemory] = useState<Memory>(empty);
   const [unavailable, setUnavailable] = useState(false);
   const [picker, setPicker] = useState<"select" | "start" | null>(null);
@@ -156,7 +165,10 @@ export default function Battle({ t }: { t: Copy }) {
           <div className="tools">
             {!active && (
               <a
-                href={path(t.locale === "en" ? "de" : "en")}
+                href={
+                  path(t.locale === "en" ? "de" : "en") +
+                  (challenge ? "/challenge/" + challenge.id : "")
+                }
                 aria-label={t.lang}
                 title={t.lang}
                 className="language"
@@ -190,16 +202,39 @@ export default function Battle({ t }: { t: Copy }) {
       {idle && (
         <section className="hero shell">
           <div className="pitch">
-            <p className="kicker">
-              <Zap size={16} fill="currentColor" /> World Reflex Battle
-            </p>
-            <h1>
-              {t.headline}
-              <br />
-              {t.middle}
-              <span>{t.highlight}</span>
-            </h1>
-            <p className="sub">{t.subtitle}</p>
+            {challenge ? (
+              <>
+                <p className="kicker">
+                  <Swords size={16} /> {t.friendChallenge}
+                </p>
+                <h1>
+                  {t.beatTarget}{" "}
+                  <span>
+                    {challenge.median} <span className="unit">ms</span>
+                  </span>
+                </h1>
+                <p className="sub">
+                  {fill(t.challenged, { ms: challenge.median })}
+                </p>
+                <p className="setFor">
+                  <Flag code={challenge.country} />
+                  {t.setFor} {country(challenge.country, t.locale)}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="kicker">
+                  <Zap size={16} fill="currentColor" /> World Reflex Battle
+                </p>
+                <h1>
+                  {t.headline}
+                  <br />
+                  {t.middle}
+                  <span>{t.highlight}</span>
+                </h1>
+                <p className="sub">{t.subtitle}</p>
+              </>
+            )}
             <div className="gameControls">
               <button
                 aria-haspopup="dialog"
@@ -212,7 +247,7 @@ export default function Battle({ t }: { t: Copy }) {
                 <ChevronDown size={17} />
               </button>
               <button className="primary" onClick={() => start(code)}>
-                {t.start}
+                {challenge ? t.accept : t.start}
                 <ArrowRight size={22} />
               </button>
             </div>
@@ -221,10 +256,12 @@ export default function Battle({ t }: { t: Copy }) {
                 <Trophy size={18} />
                 {t.view}
               </a>
-              <span className="practice">
-                <ShieldCheck size={17} />
-                {t.local}
-              </span>
+              {!online && (
+                <span className="practice">
+                  <ShieldCheck size={17} />
+                  {t.local}
+                </span>
+              )}
             </div>
             {board.length > 1 && board[1].rank > 1 && (
               <a href="#rankings" className="leader">
@@ -394,6 +431,7 @@ export default function Battle({ t }: { t: Copy }) {
           t={t}
           runs={runs}
           upload={upload}
+          target={challenge?.median}
           replay={() => start(code)}
           back={reset}
         />

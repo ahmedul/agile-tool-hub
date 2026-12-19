@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import {
   anonymous,
   getRankings,
+  loadChallenge,
   startSession,
   submitResult,
 } from "@/games/reflex/server/handlers";
@@ -18,6 +19,7 @@ import {
 import {
   assess,
   hourlySessions,
+  newChallengeId,
   sessionLife,
 } from "@/games/reflex/server/rules";
 
@@ -91,7 +93,7 @@ describe("results", () => {
     const session = await open();
     const res = await submit({ session });
     expect(res.status).toBe(201);
-    expect(await res.json()).toEqual({
+    expect(await res.json()).toMatchObject({
       median: 247,
       eligible: true,
       counted: true,
@@ -116,7 +118,7 @@ describe("results", () => {
     expect((await submit({ session })).status).toBe(201);
     const retry = await submit({ session });
     expect(retry.status).toBe(200);
-    expect(await retry.json()).toEqual({
+    expect(await retry.json()).toMatchObject({
       median: 247,
       eligible: true,
       counted: true,
@@ -330,5 +332,43 @@ describe("rankings endpoint", () => {
       played,
     );
     expect(bad.status).toBe(400);
+  });
+});
+
+describe("challenges", () => {
+  it("gives plausible results a public ID that reveals only the score", async () => {
+    const session = await open("BR");
+    const body = await (await submit({ session })).json();
+    expect(body.challenge).toMatch(/^[A-Za-z0-9]{10}$/);
+    const again = await (await submit({ session })).json();
+    expect(again.challenge).toBe(body.challenge);
+    const challenge = await loadChallenge(store, body.challenge);
+    expect(challenge).toEqual({
+      id: body.challenge,
+      country: "BR",
+      median: 247,
+      rounds,
+      day: "2026-12-19",
+    });
+    const text = JSON.stringify(challenge);
+    expect(text).not.toContain(session);
+    expect(text).not.toContain(anonymous(player));
+  });
+
+  it("gives practice-only results no challenge", async () => {
+    const session = await open();
+    const res = await submit({ session, rounds: [250, 250, 250, 250, 250] });
+    expect((await res.json()).challenge).toBeNull();
+  });
+
+  it("rejects malformed and unknown IDs without a lookup", async () => {
+    expect(await loadChallenge(store, "../../etc")).toBeNull();
+    expect(await loadChallenge(store, "AAAAAAAAAA")).toBeNull();
+  });
+
+  it("generates unbiased base62 IDs", () => {
+    const ids = new Set(Array.from({ length: 2000 }, newChallengeId));
+    expect(ids.size).toBe(2000);
+    for (const id of ids) expect(id).toMatch(/^[A-Za-z0-9]{10}$/);
   });
 });

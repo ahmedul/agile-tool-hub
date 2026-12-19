@@ -6,7 +6,13 @@ export const online = process.env.NEXT_PUBLIC_WSB_ONLINE === "1";
 export type Device = "touch" | "mouse" | "keyboard";
 export type Upload =
   | { state: "sending" }
-  | { state: "done"; eligible: boolean; counted: boolean }
+  | {
+      state: "done";
+      eligible: boolean;
+      counted: boolean;
+      /** Public challenge ID for this result; null for practice-only games. */
+      challenge: string | null;
+    }
   | { state: "failed" };
 export type Row = {
   country: string;
@@ -76,11 +82,21 @@ export async function submit(
   });
   // One retry covers a dropped connection; the server makes it idempotent.
   for (let attempt = 0; attempt < 2; attempt++) {
-    const r = await call<{ eligible: boolean; counted: boolean }>("results", {
+    const r = await call<{
+      eligible: boolean;
+      counted: boolean;
+      challenge: string | null;
+    }>("results", {
       method: "POST",
       body,
     });
-    if (r) return { state: "done", eligible: r.eligible, counted: r.counted };
+    if (r)
+      return {
+        state: "done",
+        eligible: r.eligible,
+        counted: r.counted,
+        challenge: r.challenge,
+      };
   }
   return { state: "failed" };
 }

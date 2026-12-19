@@ -3,8 +3,8 @@ import { base } from "../src/games/reflex/lib/countries";
 
 export const stage = (page: Page, name: string) =>
   expect(page.locator(".wsb")).toHaveAttribute("data-state", name);
-export async function open(page: Page) {
-  await page.goto(base);
+export async function open(page: Page, url = base) {
+  await page.goto(url);
   await expect(page.locator(".choose")).toHaveText("United States");
   await page.evaluate(() => document.fonts.ready);
   // Only shorten the two preparation timers in this test page. The real

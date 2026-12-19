@@ -115,6 +115,17 @@ export const en = {
   tryAgain: "Try again",
   noScores:
     "No ranked games in this period yet. Be the first to represent your country.",
+  friendChallenge: "Friend challenge",
+  beatTarget: "Beat",
+  challenged: "Someone challenged you to beat {ms} ms.",
+  setFor: "Set for",
+  accept: "Accept challenge",
+  won: "You won by {ms} ms!",
+  behind: "Only {ms} ms behind. Try again?",
+  tie: "Dead heat at {ms} ms!",
+  challengeTitle: "Can you beat {ms} ms for {place}? · World Reflex Battle",
+  challengeDescription:
+    "A friend scored {ms} ms in World Reflex Battle. Play five rounds and see if you are faster.",
   shareHint:
     "Share a score card or copy a challenge. Friends play their own five rounds and compare scores with you.",
   faq: "Reaction time explained",
@@ -269,6 +280,18 @@ export const de: Copy = {
   tryAgain: "Erneut versuchen",
   noScores:
     "In diesem Zeitraum gibt es noch keine gewerteten Spiele. Sei die erste Person, die dein Land vertritt.",
+  friendChallenge: "Herausforderung",
+  beatTarget: "Schlag",
+  challenged:
+    "Jemand hat dich herausgefordert: Schaffst du weniger als {ms} ms?",
+  setFor: "Erzielt für",
+  accept: "Herausforderung annehmen",
+  won: "Gewonnen mit {ms} ms Vorsprung!",
+  behind: "Nur {ms} ms dahinter. Noch ein Versuch?",
+  tie: "Gleichstand bei {ms} ms!",
+  challengeTitle: "Schlägst du {ms} ms für {place}? · World Reflex Battle",
+  challengeDescription:
+    "Jemand hat in World Reflex Battle {ms} ms erreicht. Spiel fünf Runden und finde heraus, ob du schneller bist.",
   shareHint:
     "Teile dein Ergebnis als Bild oder kopiere den Text. Deine Freunde spielen selbst fünf Runden und vergleichen ihre Zeiten mit deiner.",
   faq: "Fragen zum Reaktionstest",
@@ -300,3 +323,10 @@ export const de: Copy = {
     "Spiele fünf Runden für dein Land. Reagiere auf Grün, sieh deinen Median in Millisekunden und fordere Freunde mit deinem Ergebnisbild heraus.",
   title: "World Reflex Battle – Reaktionstest | World Skill Battle",
 };
+
+/** Fill {ms} and {place} placeholders. Copy stays plain data so server pages can pass it to client components. */
+export function fill(text: string, values: { ms?: number; place?: string }) {
+  return text
+    .replace("{ms}", String(values.ms ?? ""))
+    .replace("{place}", values.place ?? "");
+}

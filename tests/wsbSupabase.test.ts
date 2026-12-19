@@ -4,11 +4,13 @@ import { beforeAll, describe, it, expect } from "vitest";
 import {
   anonymous,
   getRankings,
+  loadChallenge,
   startSession,
   submitResult,
 } from "@/games/reflex/server/handlers";
 import { memoryStore, type StoredResult } from "@/games/reflex/server/store";
 import { supabaseStore } from "@/games/reflex/server/supabase";
+import { newChallengeId } from "@/games/reflex/server/rules";
 
 const url = process.env.WSB_TEST_SUPABASE_URL;
 const key = process.env.WSB_TEST_SERVICE_KEY;
@@ -35,7 +37,7 @@ describe.skipIf(!url || !key)("Supabase adapter against PostgREST", () => {
     const body = { session, player, rounds, device: "keyboard" };
     const first = await submitResult(post(body), db, t0 + 30_000);
     expect(first.status).toBe(201);
-    expect(await first.json()).toEqual({
+    expect(await first.json()).toMatchObject({
       median: 247,
       eligible: true,
       counted: true,
@@ -49,6 +51,16 @@ describe.skipIf(!url || !key)("Supabase adapter against PostgREST", () => {
       t0 + 32_000,
     );
     expect(changed.status).toBe(409);
+    const { challenge } = await (
+      await submitResult(post(body), db, t0 + 33_000)
+    ).json();
+    expect(await loadChallenge(db, challenge)).toEqual({
+      id: challenge,
+      country: "JP",
+      median: 247,
+      rounds,
+      day: "2030-01-07",
+    });
     const second = await startSession(
       post({ player, country: "JP" }),
       db,
@@ -111,6 +123,7 @@ describe.skipIf(!url || !key)("Supabase adapter against PostgREST", () => {
         device: "touch",
         eligible,
         reason: eligible ? null : "timing",
+        challenge: eligible ? newChallengeId() : null,
         day: pick(days),
         createdAt: (clock += 1000 + Math.floor(Math.random() * 5000)),
       };
@@ -118,6 +131,10 @@ describe.skipIf(!url || !key)("Supabase adapter against PostgREST", () => {
         await store.createSession(session);
         await store.saveResult(result);
       }
+      if (result.challenge)
+        expect(await db.getChallenge(result.challenge)).toEqual(
+          await memory.getChallenge(result.challenge),
+        );
     }
     const sort = (rows: { country: string }[]) =>
       [...rows].sort((a, b) => a.country.localeCompare(b.country));

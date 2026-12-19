@@ -1492,3 +1492,41 @@
     font-weight: 650;
   }
 }
+/* P2-03: friend challenges */
+@media (max-width: 740px) {
+  .wsb .setFor {
+    order: 2;
+    justify-content: center;
+    margin: 8px 0 4px;
+  }
+}
+.wsb {
+  & .setFor {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 650;
+    margin: 4px 0 18px;
+  }
+  & .hero h1 .unit {
+    text-transform: lowercase;
+  }
+  & .versus {
+    margin: -6px auto 14px;
+    padding: 8px 18px;
+    width: fit-content;
+    border-radius: 999px;
+    font: italic 800 clamp(22px, 5.6vw, 30px) / 1.15 var(--display);
+    animation: reveal 0.5s 0.55s both ease-out;
+  }
+  & .versus[data-result="won"],
+  & .versus[data-result="tie"] {
+    color: #042918;
+    background: var(--green);
+  }
+  & .versus[data-result="behind"] {
+    color: var(--yellow);
+    border: 1px solid #ffcf4166;
+    background: #ffcf4112;
+  }
+}

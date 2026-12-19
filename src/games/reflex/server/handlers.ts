@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 import {
   assess,
+  challengeId,
   hourlySessions,
+  newChallengeId,
   median,
   resultRequest,
   sessionLife,
@@ -87,6 +89,7 @@ export async function submitResult(
     reason: verdict.eligible ? null : verdict.reason,
     day: new Date(now).toISOString().slice(0, 10),
     createdAt: now,
+    challenge: verdict.eligible ? newChallengeId() : null,
   });
   // Retrying the same submission is safe. Changing it after the fact is not.
   if (
@@ -103,7 +106,13 @@ export async function submitResult(
     median: result.median,
     eligible: result.eligible,
     counted,
+    challenge: result.challenge,
   });
+}
+
+/** Public data behind a challenge link, or null for unknown/invalid IDs. */
+export async function loadChallenge(store: ReflexStore, id: string) {
+  return challengeId.safeParse(id).success ? store.getChallenge(id) : null;
 }
 
 /** Public, cacheable country table. Contains no player-level data. */

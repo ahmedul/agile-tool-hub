@@ -12,6 +12,7 @@ type ResultRow = {
   reason: StoredResult["reason"];
   day: string;
   created_at: string;
+  public_id: string | null;
 };
 
 const toRow = (r: StoredResult): ResultRow => ({
@@ -25,6 +26,7 @@ const toRow = (r: StoredResult): ResultRow => ({
   reason: r.reason,
   day: r.day,
   created_at: new Date(r.createdAt).toISOString(),
+  public_id: r.challenge,
 });
 const fromRow = (r: ResultRow): StoredResult => ({
   session: r.session_id,
@@ -37,6 +39,7 @@ const fromRow = (r: ResultRow): StoredResult => ({
   reason: r.reason,
   day: r.day,
   createdAt: Date.parse(r.created_at),
+  challenge: r.public_id,
 });
 
 /** Server-only. Requires the service role key; never import from client code. */
@@ -115,6 +118,23 @@ export function supabaseStore(url: string, serviceRole: string): ReflexStore {
         .maybeSingle()
         .throwOnError();
       return data?.session_id ?? null;
+    },
+    async getChallenge(id) {
+      const { data } = await db
+        .from("wsb_results")
+        .select("public_id, country, median_ms, rounds, day")
+        .eq("public_id", id)
+        .maybeSingle()
+        .throwOnError();
+      return data
+        ? {
+            id: data.public_id,
+            country: data.country,
+            median: data.median_ms,
+            rounds: data.rounds,
+            day: data.day,
+          }
+        : null;
     },
     async rankings(from, to) {
       const { data } = await db

@@ -8,7 +8,7 @@ import {
   RotateCcw,
   Trophy,
 } from "lucide-react";
-import type { Copy } from "../copy/strings";
+import { fill, type Copy } from "../copy/strings";
 import { best, median, standings, type Run } from "../game/reflex";
 import { country, path } from "../lib/countries";
 import { sizes } from "../lib/card";
@@ -19,12 +19,15 @@ export function Results({
   t,
   runs,
   upload,
+  target,
   replay,
   back,
 }: {
   t: Copy;
   runs: Run[];
   upload: Upload | null;
+  /** The friend's score when playing a challenge link. */
+  target?: number;
   replay: () => void;
   back: () => void;
 }) {
@@ -43,7 +46,14 @@ export function Results({
   const name = country(run.country, t.locale);
   const message =
     t.scored + " " + score + " ms " + t.for + " " + name + ". " + t.beat;
-  const url = location.origin + path(t.locale);
+  // Once the server has stored this game, share its own challenge link so a
+  // friend sees the exact score to beat; until then share the game page.
+  const url =
+    location.origin +
+    path(t.locale) +
+    (upload?.state === "done" && upload.challenge
+      ? "/challenge/" + upload.challenge
+      : "");
   const challenge = message + " " + url;
   const link = encodeURIComponent(url),
     full = encodeURIComponent(challenge);
@@ -130,6 +140,18 @@ export function Results({
         <p className="sr" role="status">
           {t.score}: {score} ms
         </p>
+        {target !== undefined && (
+          <p
+            className="versus"
+            data-result={
+              score < target ? "won" : score > target ? "behind" : "tie"
+            }
+          >
+            {fill(score < target ? t.won : score > target ? t.behind : t.tie, {
+              ms: score === target ? score : Math.abs(score - target),
+            })}
+          </p>
+        )}
         <p className="rep">
           <Flag code={run.country} />
           {t.represent} {name}

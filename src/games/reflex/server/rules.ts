@@ -65,3 +65,19 @@ export function assess(
 }
 
 export { median };
+
+const alphabet =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+export const challengeId = z.string().regex(/^[A-Za-z0-9]{10}$/);
+/** Ten random base62 characters (~59 bits): unguessable, short to share. */
+export function newChallengeId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(10));
+  // 248 is the largest multiple of 62 below 256; reject above it for no bias.
+  let id = "";
+  while (id.length < 10) {
+    for (const b of bytes)
+      if (b < 248 && id.length < 10) id += alphabet[b % 62];
+    crypto.getRandomValues(bytes);
+  }
+  return id;
+}

@@ -56,3 +56,14 @@ Renamed the flag from `WSB_ONLINE` to `NEXT_PUBLIC_WSB_ONLINE`. The static page 
 - Not done: rank-change arrows need stored snapshots. The all-time query scans all eligible rows and should become a rollup at high volume. Not yet tested against a real Supabase project.
 
 Next: P2-03 stored challenge links, then one PR for the whole branch.
+
+## 2026-12-19 · P2-03 friend challenges
+
+Each plausible stored result now gets a public 10-character challenge ID. The ID is set when the result is saved, and the result response includes it. Sharing therefore uses the game's own link straight away, with no extra request before the share sheet opens. Safari would otherwise block the sheet. The third migration adds `wsb_results.public_id`, which must be unique and is allowed only on eligible results.
+
+- `/games/world-skill-battle/challenge/<id>` and `/de/challenge/<id>` render on the server from one cached lookup. They show "Beat 251 ms", the challenge sentence and the challenger's flag, with an "Accept challenge" button. After play the results show "You won by 9 ms!", "Only 11 ms behind. Try again?" or "Dead heat". The page is `noindex, follow` and has a per-challenge title and description. The 1200×630 `opengraph-image` uses the brand font and the challenger's flag. Unknown or malformed IDs and offline builds return 404. The language switch keeps the challenge.
+- Copy stays plain data, with `{ms}` and `{place}` placeholders filled by `fill()`. The server page passes it to the client game, and functions cannot cross that boundary. In online mode the hero no longer shows "Local practice". On phones the "Set for …" line sits under the sentence.
+- Checks: 161 Vitest tests passed and 2 opt-in tests were skipped. New tests cover IDs, retries keeping the same ID, no ID for practice games, public fields only, and rejection of malformed IDs. The Docker check passed against all three migrations, including challenge lookups compared with the TypeScript store. On an online build against the throwaway backend, Playwright passed 6 of 6. The new real-backend journey creates a stored result through the API, then checks the English title, `noindex`, the PNG preview, playing the challenge, the win or lose banner, the German page and 404s. Two real-timed challenge games showed "Only 11 ms behind" and "You won by 9 ms!", with the shared link pointing to the new game's own challenge. The offline build passed 3 of 3 with 3 skipped, and its challenge URL returned 404. The sitemap has no challenge URLs and no service-role identifiers are in `.next/static`.
+- Not done: analytics events for challenge creation, opening and completion (P3-02). Messenger previews on real devices are untested.
+
+Next: open one PR for the whole branch. Real Supabase setup and device checks follow DEPLOYMENT.md.
