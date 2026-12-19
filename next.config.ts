@@ -64,6 +64,23 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // World Skill Battle pages must not be served stale from a browser
+      // cache: a cached page keeps an old build, including whether scores go
+      // online, for up to a day. Browsers revalidate every visit; the CDN still
+      // serves the static page. The last matching rule wins, so this overrides
+      // the site-wide value above. The game's api/ routes are excluded because
+      // they set their own Cache-Control (CDN-cached rankings, no-store writes).
+      ...[
+        "/games/world-skill-battle",
+        "/games/world-skill-battle/:path((?!api(?:/|$)).*)",
+      ].map(
+        (source) => ({
+          source,
+          headers: [
+            { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
+          ],
+        }),
+      ),
       {
         // These endpoints are public machine-readable resources for agents and
         // integrations, but they are not search landing pages.
