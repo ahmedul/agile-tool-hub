@@ -389,3 +389,7 @@ Every push to `main` auto-deploys to Vercel. Sitemap regenerates on every build.
 ```bash
 git add . && git commit -m "feat: ..." && git push
 ```
+
+## World Skill Battle
+
+Run `npm ci` and `npm run dev`, then open [World Reflex Battle](http://localhost:3000/games/world-skill-battle) through **Games**. Local play, the two languages, country standings and PNG exports need no keys. See the [game guide](docs/world-skill-battle/README.md) for testing and online competition plans.

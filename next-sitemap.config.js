@@ -27,6 +27,7 @@ module.exports = {
     "/mcp",
     "/search",
     "/opengraph-image",
+    "/games/world-skill-battle/icon.svg",
     "/tools/event-storming/*",
     "/tools/user-story-mapping/*",
     "/tools/planning-poker/*",
