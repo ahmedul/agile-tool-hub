@@ -2,6 +2,29 @@ import codes from "./codes.json";
 export const base = "/games/world-skill-battle";
 export const path = (locale: string) => base + (locale === "de" ? "/de" : "");
 export const flag = (code: string) => "/wsb/flags/" + code + ".svg";
+export const favorites = [
+  "US",
+  "BR",
+  "DE",
+  "IN",
+  "JP",
+  "GB",
+  "FR",
+  "CA",
+  "KR",
+  "AU",
+];
+/** Picker order for an empty search: the chosen flag, popular flags, then A–Z. */
+export function pickerOrder(selected: string, locale: string) {
+  const top = [...new Set([selected, ...favorites].filter(Boolean))];
+  return {
+    list: [
+      ...top,
+      ...searchCountries("", locale).filter((c) => !top.includes(c)),
+    ],
+    split: top.length,
+  };
+}
 const names = new Map<string, Intl.DisplayNames>();
 export function country(code: string, locale: string) {
   if (!names.has(locale))

@@ -24,3 +24,13 @@ P2-01 in [the roadmap](ROADMAP.md) covers expiring sessions and validated result
 ## 2026-12-19 · Game-only release preparation
 
 Created feat/world-skill-battle from main at 77ce145. The isolated tree excludes unrelated product and marketing edits. Clean installation, production build with no local environment file, typecheck, 126 unit tests in 22 files and three Playwright journeys passed. The two PlanningPokerRoom lint warnings remain. The test count differs from the earlier development run because the separate QA pack tests belong to another branch. Verify the public Games link, both locale pages and a five-round run after merge. No game database, ads or ranked uploads are enabled.
+
+## 2026-12-19 · Second design review
+
+Reviewed rendered pages at 360, 390, 768 and 1440 pixel widths in English and German. Game rules and timing were left unchanged.
+
+- Results: the median now settles onto the real score in 650 ms. With reduced motion it appears immediately, and a hidden status announces the final value. Added a localized dare line ("Can your friends beat 248 ms?"). Moved "Change country" below the card next to "View rankings".
+- Share card: a live preview replaces the format `<select>`, with format chips for Landscape, Square and Story. The preview blob is reused for download. Native share sends the PNG when `navigator.canShare({ files })` allows it and otherwise falls back to text and URL. A failed preview hides the preview silently. Only an explicit download reports an error. The offline Playwright journey caught this behaviour.
+- Round result and personal best show the unit as "ms" instead of "MS". Empty progress slots no longer show dashes.
+- Picker: an empty search lists the chosen flag and popular flags before the full A–Z list. Hover highlighting applies only on hover-capable devices, so it no longer sticks on touch screens.
+- Checks: TypeScript and ESLint passed on the game, e2e and tests. 127 Vitest tests passed in 22 files, including the new picker-order test. Production build passed. All three Playwright journeys passed on the local production server. Native file sharing is untested on real iOS and Android hardware.

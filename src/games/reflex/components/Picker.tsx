@@ -2,7 +2,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Check, Search, X } from "lucide-react";
 import type { Copy } from "../copy/strings";
-import { country, flag, searchCountries } from "../lib/countries";
+import { country, flag, pickerOrder, searchCountries } from "../lib/countries";
 
 export function Flag({ code }: { code: string }) {
   return (
@@ -32,7 +32,9 @@ export default function Picker({
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const countries = searchCountries(query, t.locale);
+  const { list: countries, split } = query.trim()
+    ? { list: searchCountries(query, t.locale), split: 0 }
+    : pickerOrder(selected, t.locale);
   useEffect(() => {
     const node = dialog.current!;
     node.showModal();
@@ -105,6 +107,13 @@ export default function Picker({
               key={code}
               id={"choice-" + i}
               className={i === active ? "highlight" : ""}
+              data-group={
+                split && i === 0
+                  ? t.popular
+                  : split && i === split
+                    ? t.everyone
+                    : undefined
+              }
               onClick={() => onPick(code)}
             >
               <Flag code={code} />

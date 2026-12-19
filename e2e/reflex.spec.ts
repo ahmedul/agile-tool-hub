@@ -81,9 +81,13 @@ test("desktop keyboard, interruptions, record, sharing, replay, standings and la
   await expect(page.locator(".social a")).toHaveCount(4);
   await expect(page.locator(".share p")).toContainText("Germany");
   for (let i = 0; i < sizes.length; i++) {
-    await page.locator(".export select").selectOption(String(i));
+    await page.locator(".formats button").nth(i).click();
+    await expect(page.locator(".cardPreview img")).toHaveAttribute(
+      "width",
+      String(sizes[i][0]),
+    );
     const download = page.waitForEvent("download");
-    await page.locator(".export button").click();
+    await page.locator(".export .textlink").click();
     const file = await readFile(await (await download).path());
     expect([file.readUInt32BE(16), file.readUInt32BE(20)]).toEqual(sizes[i]);
   }

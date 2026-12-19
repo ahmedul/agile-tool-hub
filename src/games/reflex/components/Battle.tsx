@@ -26,13 +26,12 @@ import {
 import { useReflex } from "../game/use-reflex";
 import { best, median, record, timed, standings } from "../game/reflex";
 import { empty, load, save, suggest, type Memory } from "../lib/local";
-import { country, path } from "../lib/countries";
+import { country, favorites, path } from "../lib/countries";
 import type { Copy } from "../copy/strings";
 import Picker, { Flag } from "./Picker";
 import { Rankings } from "./Rankings";
 import { Results } from "./Results";
 
-const favorites = ["US", "BR", "DE", "IN", "JP", "GB", "FR", "CA", "KR", "AU"];
 const stepIcons = [FlagTriangleRight, MousePointerClick, Trophy];
 
 export default function Battle({ t }: { t: Copy }) {
@@ -290,7 +289,7 @@ export default function Battle({ t }: { t: Copy }) {
                 }
                 key={n}
               >
-                {times[n] ? times[n] + " ms" : "—"}
+                {times[n] ? times[n] + " ms" : " "}
               </span>
             ))}
           </div>
@@ -348,7 +347,9 @@ export default function Battle({ t }: { t: Copy }) {
                 ) : (
                   <>
                     <Timer />
-                    <b>{last} ms</b>
+                    <b>
+                      {last} <small>ms</small>
+                    </b>
                     {t.recorded}
                   </>
                 )}
@@ -391,7 +392,9 @@ export default function Battle({ t }: { t: Copy }) {
               </h2>
               {personal ? (
                 <>
-                  <strong>{personal} ms</strong>
+                  <strong>
+                    {personal} <span className="unit">ms</span>
+                  </strong>
                   <h3>{t.history}</h3>
                   {runs.slice(0, 5).map((run) => (
                     <div className="row recent" key={run.at}>

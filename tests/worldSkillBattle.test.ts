@@ -10,7 +10,7 @@ import {
   type State,
 } from "@/games/reflex/game/reflex";
 import { parseMemory, empty } from "@/games/reflex/lib/local";
-import { searchCountries } from "@/games/reflex/lib/countries";
+import { searchCountries, pickerOrder } from "@/games/reflex/lib/countries";
 
 const run = (country: string, ms: number, at = 1) => ({
   country,
@@ -116,5 +116,17 @@ describe("World Reflex Battle", () => {
     expect(searchCountries("de", "en")[0]).toBe("DE");
     expect(searchCountries("Osterreich", "de")).toEqual(["AT"]);
     expect(searchCountries("Germany", "de")).toEqual(["DE"]);
+  });
+});
+
+describe("picker order", () => {
+  it("puts the chosen flag first, then popular flags, then every other country once", () => {
+    const { list, split } = pickerOrder("NZ", "en");
+    expect(list.slice(0, 3)).toEqual(["NZ", "US", "BR"]);
+    expect(split).toBe(11);
+    expect(new Set(list).size).toBe(list.length);
+    expect(list).toHaveLength(searchCountries("", "en").length);
+    expect(pickerOrder("DE", "en").split).toBe(10);
+    expect(pickerOrder("", "en").list[0]).toBe("US");
   });
 });
