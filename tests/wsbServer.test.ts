@@ -1,15 +1,25 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import {
   anonymous,
+  getRankings,
   startSession,
   submitResult,
 } from "@/games/reflex/server/handlers";
+import {
+  countryScores,
+  periodRange,
+  rankTable,
+} from "@/games/reflex/server/ranking";
 import {
   memoryStore,
   type ReflexStore,
   type StoredResult,
 } from "@/games/reflex/server/store";
-import { assess, hourlySessions, sessionLife } from "@/games/reflex/server/rules";
+import {
+  assess,
+  hourlySessions,
+  sessionLife,
+} from "@/games/reflex/server/rules";
 
 const player = "6f1c1c1e-3a43-4a8e-9b3a-0c7f2d0b9a11";
 const other = "0b7f7d3e-5d1a-4c55-8a0e-2f3c4d5e6f70";
@@ -64,7 +74,11 @@ describe("sessions", () => {
 
   it("limits sessions per player per hour", async () => {
     for (let i = 0; i < hourlySessions; i++) await open("DE", player, t0 + i);
-    const res = await startSession(post({ player, country: "DE" }), store, t0 + 100);
+    const res = await startSession(
+      post({ player, country: "DE" }),
+      store,
+      t0 + 100,
+    );
     expect(res.status).toBe(429);
     // Other browsers and the next hour are unaffected.
     await open("DE", other, t0 + 100);
@@ -77,7 +91,11 @@ describe("results", () => {
     const session = await open();
     const res = await submit({ session });
     expect(res.status).toBe(201);
-    expect(await res.json()).toEqual({ median: 247, eligible: true });
+    expect(await res.json()).toEqual({
+      median: 247,
+      eligible: true,
+      counted: true,
+    });
   });
 
   it("takes the country from the session, not the client", async () => {
@@ -98,8 +116,14 @@ describe("results", () => {
     expect((await submit({ session })).status).toBe(201);
     const retry = await submit({ session });
     expect(retry.status).toBe(200);
-    expect(await retry.json()).toEqual({ median: 247, eligible: true });
-    expect((await submit({ session, rounds: [200, 201, 202, 203, 204] })).status).toBe(409);
+    expect(await retry.json()).toEqual({
+      median: 247,
+      eligible: true,
+      counted: true,
+    });
+    expect(
+      (await submit({ session, rounds: [200, 201, 202, 203, 204] })).status,
+    ).toBe(409);
     expect((await submit({ session, device: "mouse" })).status).toBe(409);
   });
 
@@ -147,7 +171,13 @@ describe("results", () => {
 });
 
 describe("assess", () => {
-  const session = { id: "", player: "", country: "DE", issuedAt: 0, expiresAt: 1 };
+  const session = {
+    id: "",
+    player: "",
+    country: "DE",
+    issuedAt: 0,
+    expiresAt: 1,
+  };
   it("needs at least five minimum waits plus the reactions to have passed", () => {
     const minimum = 5 * 1500 + 1241;
     expect(assess(session, rounds, minimum - 1000).eligible).toBe(true);
@@ -162,5 +192,143 @@ describe("assess", () => {
       eligible: false,
       reason: "fast_round",
     });
+  });
+});
+
+describe("daily ranked game", () => {
+  it("counts only the first eligible game of the UTC day, also on retry", async () => {
+    const practice = await open();
+    await submit({ session: practice, rounds: [90, 242, 247, 238, 263] });
+    const first = await open();
+    const second = await open();
+    expect((await (await submit({ session: first })).json()).counted).toBe(
+      true,
+    );
+    expect((await (await submit({ session: second })).json()).counted).toBe(
+      false,
+    );
+    expect((await (await submit({ session: first })).json()).counted).toBe(
+      true,
+    );
+    // The next UTC day starts fresh.
+    const tomorrow = await open("DE", player, t0 + 86_400_000);
+    const res = await submit({ session: tomorrow }, t0 + 86_400_000 + 30_000);
+    expect((await res.json()).counted).toBe(true);
+  });
+});
+
+describe("ranking policy", () => {
+  const row = (
+    player: string,
+    day: string,
+    country: string,
+    median: number,
+    createdAt: number,
+  ) => ({ player, day, country, median, createdAt });
+
+  it("uses each browser's first game per day and its latest flag", () => {
+    const scores = countryScores([
+      row("a", "2026-12-14", "DE", 300, 1),
+      row("a", "2026-12-14", "DE", 150, 2), // second game that day: ignored
+      row("a", "2026-12-15", "FR", 260, 3), // latest flag wins
+      row("b", "2026-12-15", "DE", 240, 4),
+    ]);
+    expect(scores).toEqual(
+      expect.arrayContaining([
+        { country: "FR", score: 280, players: 1 },
+        { country: "DE", score: 240, players: 1 },
+      ]),
+    );
+    expect(scores).toHaveLength(2);
+  });
+
+  it("averages the middle two for even counts and rounds to 0.1 ms", () => {
+    expect(
+      countryScores([
+        row("a", "d", "DE", 241, 1),
+        row("b", "d", "DE", 250, 1),
+        row("c", "d", "DE", 260, 1),
+        row("e", "d", "DE", 300, 1),
+      ]),
+    ).toEqual([{ country: "DE", score: 255, players: 4 }]);
+    expect(
+      countryScores([row("a", "d", "JP", 241, 1), row("a", "e", "JP", 244, 2)]),
+    ).toEqual([{ country: "JP", score: 242.5, players: 1 }]);
+  });
+
+  it("separates provisional countries and shares ranks on ties", () => {
+    const table = rankTable(
+      [
+        { country: "DE", score: 250, players: 25 },
+        { country: "FR", score: 250, players: 20 },
+        { country: "JP", score: 240, players: 30 },
+        { country: "BR", score: 200, players: 19 },
+      ],
+      20,
+    );
+    expect(table.established.map((r) => [r.country, r.rank])).toEqual([
+      ["JP", 1],
+      ["DE", 2],
+      ["FR", 2],
+    ]);
+    expect(table.provisional).toEqual([
+      { country: "BR", score: 200, players: 19, rank: null },
+    ]);
+  });
+
+  it("uses UTC days and Monday-based weeks", () => {
+    const fri = Date.UTC(2026, 11, 18, 23, 59);
+    expect(periodRange("day", fri)).toEqual({
+      from: "2026-12-18",
+      to: "2026-12-18",
+    });
+    expect(periodRange("week", fri)).toEqual({
+      from: "2026-12-14",
+      to: "2026-12-18",
+    });
+    const sun = Date.UTC(2026, 11, 20, 12);
+    expect(periodRange("week", sun).from).toBe("2026-12-14");
+    const mon = Date.UTC(2026, 11, 21, 0, 0);
+    expect(periodRange("week", mon).from).toBe("2026-12-21");
+  });
+});
+
+describe("rankings endpoint", () => {
+  it("returns a cacheable table without player data", async () => {
+    for (const [who, country] of [
+      [player, "DE"],
+      [other, "FR"],
+    ]) {
+      const session = await open(country, who);
+      await submitResult(
+        post({ session, player: who, rounds, device: "mouse" }),
+        store,
+        played,
+      );
+    }
+    const res = await getRankings(
+      new Request("http://test/api?period=week"),
+      store,
+      played,
+      1,
+    );
+    expect(res.headers.get("cache-control")).toContain("s-maxage=60");
+    const body = await res.json();
+    expect(body.period).toBe("week");
+    expect(body.established.map((r: { rank: number }) => r.rank)).toEqual([
+      1, 1,
+    ]);
+    expect(JSON.stringify(body)).not.toContain(anonymous(player));
+  });
+
+  it("defaults to today and rejects unknown periods", async () => {
+    const ok = await getRankings(new Request("http://test/api"), store, played);
+    expect((await ok.json()).period).toBe("day");
+    const bad = await getRankings(
+      new Request("http://test/api?period=year"),
+      store,
+      played,
+    );
+    expect(bad.status).toBe(400);
   });
 });

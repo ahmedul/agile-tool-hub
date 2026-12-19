@@ -12,16 +12,19 @@ import type { Copy } from "../copy/strings";
 import { best, median, standings, type Run } from "../game/reflex";
 import { country, path } from "../lib/countries";
 import { sizes } from "../lib/card";
+import { online, type Upload } from "../lib/online";
 import { Flag } from "./Picker";
 
 export function Results({
   t,
   runs,
+  upload,
   replay,
   back,
 }: {
   t: Copy;
   runs: Run[];
+  upload: Upload | null;
   replay: () => void;
   back: () => void;
 }) {
@@ -131,6 +134,27 @@ export function Results({
           <Flag code={run.country} />
           {t.represent} {name}
         </p>
+        {upload && (
+          <p
+            className="upload"
+            role="status"
+            data-state={
+              upload.state === "done" && upload.counted
+                ? "counted"
+                : upload.state
+            }
+          >
+            {upload.state === "sending"
+              ? t.sending
+              : upload.state === "failed"
+                ? t.unreachable
+                : upload.counted
+                  ? t.counted + " " + name + "."
+                  : upload.eligible
+                    ? t.practiceDaily
+                    : t.practiceInvalid}
+          </p>
+        )}
         {board.length > 1 && (
           <a href="#rankings" className="myRank">
             #{rank} {t.localRank}
@@ -263,7 +287,7 @@ export function Results({
           </button>
         </div>
         {status === "failed" && <p role="alert">{t.failed}</p>}
-        <small>{t.privacy}</small>
+        <small>{online ? t.privacyOnline : t.privacy}</small>
       </div>
       <div className="after">
         <button className="textlink" onClick={back}>

@@ -45,3 +45,14 @@ Added the migration `supabase/migrations/20261219000000_world_skill_battle.sql` 
 - Not verified: the Supabase adapter against a real Supabase or PostgREST instance. Apply the migration to the project and run one game end to end before setting `WSB_ONLINE=1` in production.
 
 Next: P2-02 world rankings with client submission, then P2-03 challenge links.
+
+## 2026-12-19 · P2-02 world rankings and client submission
+
+Renamed the flag from `WSB_ONLINE` to `NEXT_PUBLIC_WSB_ONLINE`. The static page must know at build time whether scores leave the device, so the privacy text stays honest. The server routes check the same flag.
+
+- Server: `ranking.ts` holds the policy: first eligible game per browser per UTC day, a median per browser under its latest flag, a median per country, provisional below `WSB_MIN_PLAYERS` (default 20), and ties sharing a rank. The second migration adds the `wsb_rankings` SQL function and a first-of-day index. `GET /api/rankings?period=day|week|all` returns only the country table, cached for 60 s at the CDN with stale-while-revalidate. Result responses now include `counted`.
+- Client: `lib/online.ts` keeps a random browser UUID in `wsb.player.v1`. It opens a session as the game starts and submits after round five, with one idempotent retry. It never blocks play or throws. Under the country line the results screen shows "Today's ranked game for …", one of two practice messages, or "World rankings unavailable. Saved on this device." The world tab shows Today, This week and All time, with loading, error-with-retry, empty, established and provisional states. Offline builds keep the previous "not started" state.
+- Checks: 157 Vitest tests passed and 2 opt-in integration tests were skipped. TypeScript, ESLint and both offline and online production builds passed. `scripts/wsb/supabase-check.sh` ran the adapter against real Postgres 16 and PostgREST 12.2.3 in Docker. The full flow passed, `anon` was denied (401), and SQL rankings and first-of-day matched the TypeScript reference on 300 random results across three ranges. On an online build backed by those containers, two real-timed mobile games in one browser gave "ranked" and then "practice", and the world table showed the country. A second browser raised it to two players and the country score became the median of both browsers' scores. Playwright passed 5 of 5 on the online build (two new journeys mock the API) and 3 of 3 on the offline build, where the two online journeys are skipped. No service-role identifiers were found in `.next/static`.
+- Not done: rank-change arrows need stored snapshots. The all-time query scans all eligible rows and should become a rollup at high volume. Not yet tested against a real Supabase project.
+
+Next: P2-03 stored challenge links, then one PR for the whole branch.

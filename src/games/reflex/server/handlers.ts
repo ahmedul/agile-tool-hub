@@ -7,6 +7,12 @@ import {
   sessionLife,
   sessionRequest,
 } from "./rules";
+import {
+  defaultMinPlayers,
+  periodRange,
+  periodRequest,
+  rankTable,
+} from "./ranking";
 import type { ReflexStore } from "./store";
 
 const maxBody = 2048;
@@ -18,7 +24,9 @@ const reply = (status: number, body: unknown = null) =>
  * table cannot be matched back to a browser's local storage.
  */
 export const anonymous = (player: string) =>
-  createHash("sha256").update("wsb:" + player).digest("hex");
+  createHash("sha256")
+    .update("wsb:" + player)
+    .digest("hex");
 
 async function read(request: Request) {
   if (Number(request.headers.get("content-length")) > maxBody) return null;
@@ -88,8 +96,36 @@ export async function submitResult(
     return reply(409, { error: "already_submitted" });
   // The reason stays server-side: telling clients which check failed would
   // only help someone tune a forged submission.
+  // Only the browser's first eligible game of the UTC day enters rankings.
+  const counted =
+    result.eligible && (await store.firstEligible(player, result.day)) === id;
   return reply(created ? 201 : 200, {
     median: result.median,
     eligible: result.eligible,
+    counted,
   });
+}
+
+/** Public, cacheable country table. Contains no player-level data. */
+export async function getRankings(
+  request: Request,
+  store: ReflexStore,
+  now = Date.now(),
+  minPlayers = defaultMinPlayers,
+) {
+  const period = periodRequest.safeParse(
+    new URL(request.url).searchParams.get("period") ?? "day",
+  );
+  if (!period.success) return reply(400, { error: "invalid" });
+  const { from, to } = periodRange(period.data, now);
+  const table = rankTable(await store.rankings(from, to), minPlayers);
+  return Response.json(
+    { period: period.data, from, to, minPlayers, ...table },
+    {
+      headers: {
+        // Rankings move slowly; let the CDN absorb traffic spikes.
+        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+      },
+    },
+  );
 }

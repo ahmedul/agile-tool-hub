@@ -1457,3 +1457,38 @@
     }
   }
 }
+/* P2-02: live world rankings and upload status */
+.wsb {
+  & .world {
+    display: grid;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  & .world .formats {
+    justify-self: start;
+  }
+  & .world h3 {
+    margin: 6px 0 0;
+  }
+  & .world > p {
+    margin: 0;
+    color: var(--soft);
+  }
+  & .ranks.provisional li {
+    opacity: 0.82;
+  }
+  & .ranks.provisional b {
+    color: var(--soft);
+  }
+  & .resultBox .upload {
+    margin: 8px auto 0;
+    max-width: 34ch;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--soft);
+  }
+  & .resultBox .upload[data-state="counted"] {
+    color: var(--green);
+    font-weight: 650;
+  }
+}

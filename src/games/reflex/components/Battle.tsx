@@ -27,6 +27,13 @@ import { useReflex } from "../game/use-reflex";
 import { best, median, record, timed, standings } from "../game/reflex";
 import { empty, load, save, suggest, type Memory } from "../lib/local";
 import { country, favorites, path } from "../lib/countries";
+import {
+  online,
+  openSession,
+  submit,
+  type Device,
+  type Upload,
+} from "../lib/online";
 import type { Copy } from "../copy/strings";
 import Picker, { Flag } from "./Picker";
 import { Rankings } from "./Rankings";
@@ -53,14 +60,24 @@ export default function Battle({ t }: { t: Copy }) {
     setMemory(data);
     setUnavailable(!save(data));
   }
-  const game = useReflex(
-    (times) =>
-      persist({
-        ...memory,
-        runs: record(runs, { country: code, times, at: Date.now() }),
-      }),
-    sound,
-  );
+  const [upload, setUpload] = useState<Upload | null>(null);
+  // One session per game. The request starts with the preparation screen and
+  // never delays the rounds; a failed request only means a local-only game.
+  const session = useRef<Promise<string | null> | null>(null);
+  const device = useRef<Device>("keyboard");
+  const attempt = useRef(0);
+  const game = useReflex((times) => {
+    persist({
+      ...memory,
+      runs: record(runs, { country: code, times, at: Date.now() }),
+    });
+    if (!online) return;
+    const mine = attempt.current;
+    setUpload({ state: "sending" });
+    void submit(session.current, times, device.current).then((result) => {
+      if (attempt.current === mine) setUpload(result);
+    });
+  }, sound);
   const { stage, times } = game.state;
   const idle = stage === "IDLE";
   const complete = stage === "COMPLETE";
@@ -81,6 +98,10 @@ export default function Battle({ t }: { t: Copy }) {
     }
     if (memory.country !== value) persist({ ...memory, country: value });
     window.scrollTo(0, 0);
+    attempt.current++;
+    setUpload(null);
+    device.current = "keyboard";
+    session.current = openSession(value);
     game.start();
   }
   function choose(value: string) {
@@ -301,6 +322,7 @@ export default function Battle({ t }: { t: Copy }) {
               onPointerDown={(e) => {
                 if (!e.isPrimary || e.button !== 0) return;
                 e.preventDefault();
+                device.current = e.pointerType === "mouse" ? "mouse" : "touch";
                 game.press(e.timeStamp);
               }}
               onClick={(e) => {
@@ -364,11 +386,17 @@ export default function Battle({ t }: { t: Copy }) {
               </button>
             </div>
           )}
-          <p className="privacy">{t.privacy}</p>
+          <p className="privacy">{online ? t.privacyOnline : t.privacy}</p>
         </section>
       )}
       {complete && (
-        <Results t={t} runs={runs} replay={() => start(code)} back={reset} />
+        <Results
+          t={t}
+          runs={runs}
+          upload={upload}
+          replay={() => start(code)}
+          back={reset}
+        />
       )}
       {unavailable && (
         <p role="alert" className="privacy">

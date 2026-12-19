@@ -103,5 +103,30 @@ export function supabaseStore(url: string, serviceRole: string): ReflexStore {
         .throwOnError();
       return { created: false, result: fromRow(existing as ResultRow) };
     },
+    async firstEligible(player, day) {
+      const { data } = await db
+        .from("wsb_results")
+        .select("session_id")
+        .eq("player", player)
+        .eq("day", day)
+        .eq("eligible", true)
+        .order("created_at")
+        .limit(1)
+        .maybeSingle()
+        .throwOnError();
+      return data?.session_id ?? null;
+    },
+    async rankings(from, to) {
+      const { data } = await db
+        .rpc("wsb_rankings", { from_day: from, to_day: to })
+        .throwOnError();
+      return (
+        data as { country: string; score: number; players: number }[]
+      ).map((r) => ({
+        country: r.country,
+        score: Number(r.score),
+        players: Number(r.players),
+      }));
+    },
   };
 }
